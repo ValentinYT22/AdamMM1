@@ -1,435 +1,687 @@
 <!DOCTYPE html>
 <html lang="ro">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AdamMM Music.ro</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08080b">
+<title>AdamMM Music</title>
+<meta name="description" content="AdamMM – piese originale și videoclipuri">
 <link rel="icon" href="channels4_profile.jpg" type="image/jpeg">
-<meta name="description" content="AdamMM - piese și videoclipuri" />
 <style>
 :root{
-    --accent: #ff3b3b;
-    --accent-dark: #cc2a2a;
-    --card-bg: rgba(12,10,10,0.62);
-    --muted: rgba(255,255,255,0.72);
-    --tab-bg: rgba(255,255,255,0.02);
-    --yt-like-bg: rgba(8,8,8,0.7);
-    --glass: rgba(255,255,255,0.03);
+  --bg:#08080b;
+  --surface:rgba(255,255,255,.045);
+  --surface-2:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.09);
+  --text:#f5f5f7;
+  --muted:rgba(245,245,247,.62);
+  --accent:#ff4d5e;
+  --accent-2:#b44dff;
+  --grad:linear-gradient(135deg,var(--accent),var(--accent-2));
+  --radius:20px;
+  --player-h:84px;
 }
-*{box-sizing:border-box}
-html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:#fff;background:#070707;}
-body::before{content:"";position:fixed;inset:0;background-image:url('Selena.jpg');background-size:cover;background-position:center;filter:blur(28px) saturate(0.8) contrast(0.95);transform:scale(1.06);z-index:0;opacity:1;}
-body::after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at center, rgba(255,50,50,0.12), rgba(0,0,0,0.45));mix-blend-mode:overlay;z-index:1;pointer-events:none;animation:slowPulse 8s ease-in-out infinite;}
-@keyframes slowPulse{0%{opacity:0.9}50%{opacity:0.78}100%{opacity:0.9}}
-.page{position:relative;z-index:2;display:flex;flex-direction:column;min-height:100vh;backdrop-filter:blur(6px)}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;background:linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.25));border-bottom:1px solid rgba(255,255,255,0.03);box-shadow:0 6px 20px rgba(0,0,0,0.6)}
-.brand{display:flex;gap:12px;align-items:center}
-.brand img{width:48px;height:48px;border-radius:10px;object-fit:cover;border:2px solid rgba(255,255,255,0.06)}
-header h1{margin:0;font-size:20px;color:var(--accent);letter-spacing:0.4px}
-header p{margin:0;font-size:12px;color:var(--muted)}
-#search-bar{width:220px;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.06);background:var(--glass);color:#fff;outline:none;transition:width .25s ease}
-#search-bar::placeholder{color:rgba(255,255,255,0.5)}#search-bar:focus{width:340px}
-main{padding:24px;display:flex;flex-direction:column;align-items:center;gap:18px;flex:1}
-.tabs{width:100%;max-width:1200px;display:flex;gap:8px;z-index:3}
-.tab-button{padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,0.06);background:var(--tab-bg);color:var(--muted);cursor:pointer;font-weight:700}
-.tab-button.active{background:linear-gradient(90deg,var(--accent),var(--accent-dark));color:#fff;box-shadow:0 8px 20px rgba(204,42,42,0.18)}
-#music-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;width:100%;max-width:1200px;z-index:3}
-.song-card{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.4));border-radius:16px;padding:16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.6);transition:transform .22s ease,box-shadow .22s ease}
-.song-card:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(0,0,0,0.6)}
-.song-card img{width:150px;height:150px;object-fit:cover;border-radius:50%;margin:0 auto;display:block;border:6px solid rgba(255,255,255,0.04);transition:box-shadow .28s ease, transform .4s ease;box-shadow:0 8px 20px rgba(0,0,0,0.6);background:radial-gradient(circle at 30% 20%, rgba(255,255,255,0.03), transparent)}
-.rotating{animation:rotateVinyl 5s linear infinite;transform-origin:50% 50%;box-shadow:0 8px 32px rgba(255,50,50,0.18),0 2px 8px rgba(0,0,0,0.6)}
-.glow-red{box-shadow:0 0 24px rgba(255,60,60,0.35),0 8px 30px rgba(0,0,0,0.6);border-color:rgba(255,120,120,0.12)}
-@keyframes rotateVinyl{to{transform:rotate(360deg)}}
-.song-title{margin:12px 0 8px;font-weight:700;font-size:15px;color:#fff}
-.audio-controls{display:flex;flex-direction:column;gap:10px;align-items:center}
-.play-button{background:linear-gradient(180deg,var(--accent),var(--accent-dark));color:#fff;border:none;padding:10px 14px;border-radius:999px;cursor:pointer;font-weight:800;box-shadow:0 6px 18px rgba(204,42,42,0.18)}
-.play-button:active{transform:translateY(1px)}
-.download-button{display:inline-block;border-radius:999px;padding:8px 12px;text-decoration:none;font-weight:700;border:1px solid rgba(255,255,255,0.06);color:var(--accent);background:transparent}
-.volume-slider{width:100%;height:6px;-webkit-appearance:none;background:rgba(255,255,255,0.06);border-radius:999px}
-.volume-slider::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent)}
-.progress-container{width:100%;height:8px;background:rgba(255,255,255,0.04);border-radius:999px;overflow:hidden}
-.progress-bar{width:0;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-dark));transition:width .12s linear}
-.time-display{font-size:12px;color:var(--muted)}
-#videos-section{width:100%;max-width:1200px;z-index:3}
-.yt-grid{display:grid;grid-template-columns:1fr 360px;gap:16px}
-.video-player{background:linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.35));border-radius:12px;padding:12px;transition:box-shadow .22s ease, transform .22s ease}
-.player-frame{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px;background:rgba(0,0,0,0.6)}
-.player-frame::before{content:"";position:absolute;inset:0;z-index:0;background-image:url('Selena.jpg');background-size:cover;background-position:center;filter:blur(18px) brightness(0.6) saturate(.9);transform:scale(1.08);opacity:0.9}
-.player-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1;border-radius:8px}
-.video-meta{margin-top:12px;display:flex;flex-direction:column;gap:10px}
-.video-title{font-size:18px;font-weight:800;margin:0;color:#fff}
-.channel-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.channel-info{display:flex;gap:10px;align-items:center}
-.channel-avatar{width:44px;height:44px;border-radius:8px;object-fit:cover;border:2px solid rgba(255,255,255,0.04)}
-.channel-name{color:var(--muted);font-weight:700;font-size:14px}
-.stats-row{color:var(--muted);font-size:13px}
-.action-row{display:flex;gap:8px}
-.yt-btn{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);color:var(--muted);padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700}
-.video-description{color:var(--muted);font-size:14px;line-height:1.4;max-height:120px;overflow:hidden}
-.suggestions{display:flex;flex-direction:column;gap:12px}
-.suggest-item{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:6px;border-radius:8px;transition:background .12s ease, transform .12s ease}
-.suggest-item:hover{background:rgba(255,255,255,0.02);transform:translateX(6px)}
-.suggest-thumb{flex:0 0 44%;height:64px;border-radius:6px;overflow:hidden;background:#000}
-.suggest-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.suggest-title{margin:0;font-weight:800;font-size:13px;color:#fff}
-.suggest-meta{font-size:12px;color:var(--muted)}
-.tab-panel{display:none;width:100%}
-.tab-panel.active{display:block}
-footer{position:relative;z-index:3;background:rgba(0,0,0,0.65);color:var(--muted);text-align:center;padding:12px;font-size:13px;border-top:1px solid rgba(255,255,255,0.02)}
-/* bara youtube mică in dreapta jos */
-#yt-bar{position:fixed;right:18px;bottom:18px;z-index:4;background:linear-gradient(90deg,var(--accent),var(--accent-dark));padding:8px 12px;border-radius:18px;box-shadow:0 0 20px rgba(255,60,60,0.4);display:flex;align-items:center;gap:8px;opacity:0;animation:fadeInBar .5s forwards .8s;font-size:13px}
-#yt-bar .bar-link{color:#fff;font-weight:600;text-decoration:none;display:flex;gap:8px;align-items:center}
-#yt-bar .pulse{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.95);box-shadow:0 0 14px rgba(255,60,60,0.9);animation:barPulse 1.6s infinite}
-@keyframes fadeInBar{to{opacity:1}}
-@keyframes barPulse{0%{transform:scale(0.9);opacity:0.9}50%{transform:scale(1.25);opacity:1}100%{transform:scale(0.9);opacity:0.9}}
-@media(max-width:900px){.yt-grid{grid-template-columns:1fr}.suggest-thumb{flex-basis:40%;width:40%}#search-bar{width:140px}#search-bar:focus{width:220px}#yt-bar{right:14px;bottom:14px;border-radius:12px}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.45;min-height:100vh;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body.has-player{padding-bottom:calc(var(--player-h) + 28px)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg{width:1em;height:1em;fill:currentColor;display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 
-/* --- AdamMM visual upgrade --- */
-:root{--accent:#ff3b3b;--accent-dark:#b91f2a;--bg:#050506;--line:rgba(255,255,255,.08);--soft:rgba(255,255,255,.58);--glow:0 18px 60px rgba(255,35,55,.16)}
-html{scroll-behavior:smooth} body{background:radial-gradient(circle at 15% 10%,rgba(255,45,72,.12),transparent 28%),radial-gradient(circle at 85% 20%,rgba(167,40,255,.10),transparent 24%),var(--bg)}
-body::before{filter:blur(35px) saturate(1.15) brightness(.62);opacity:.88}
-body::after{background:radial-gradient(circle at 50% 0%,rgba(255,52,75,.18),transparent 34%),linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.72))}
-.page{backdrop-filter:blur(12px);padding-bottom:76px}
-header{position:sticky;top:0;z-index:20;padding:14px 22px;background:rgba(6,5,8,.68);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
-.brand img{width:52px;height:52px;border-radius:14px;box-shadow:0 10px 34px rgba(255,45,65,.20);border:1px solid rgba(255,255,255,.1)}
-.brand h1{font-size:22px;background:linear-gradient(90deg,#fff 10%,#ff5666 65%,#d85cff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tabs{max-width:1200px;padding:6px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(16px);box-shadow:var(--glow)}
-.tab-button{border:0;background:transparent;transition:.2s;min-width:130px}.tab-button:hover{color:#fff;background:rgba(255,255,255,.06);transform:translateY(-1px)}.tab-button.active{box-shadow:0 8px 28px rgba(255,48,65,.22)}
-#music-list{gap:18px}.song-card{position:relative;overflow:hidden;padding:18px;background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(0,0,0,.35) 55%,rgba(255,30,60,.04));border:1px solid rgba(255,255,255,.07);box-shadow:0 20px 55px rgba(0,0,0,.34);backdrop-filter:blur(14px)}
-.song-card::after{content:"";position:absolute;inset:auto -30% -65% -30%;height:130px;background:radial-gradient(circle,rgba(255,50,70,.13),transparent 68%);pointer-events:none}.song-card:hover{transform:translateY(-8px) scale(1.01);border-color:rgba(255,95,110,.22)}
-.song-card img{width:158px;height:158px;border:8px solid rgba(255,255,255,.055)}.song-title{font-size:16px;min-height:38px;display:flex;align-items:center;justify-content:center}
-.play-button,.download-button,.yt-btn,.favorite-button{transition:transform .18s,box-shadow .18s,background .18s,border-color .18s}.play-button:hover,.yt-btn:hover,.download-button:hover,.favorite-button:hover{transform:translateY(-2px);box-shadow:0 9px 24px rgba(0,0,0,.26)}.play-button{min-width:92px}
-.favorite-button{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.09);background:rgba(0,0,0,.35);color:#fff;cursor:pointer;font-size:17px;z-index:2;backdrop-filter:blur(10px)}.favorite-button.active{color:#ff4d6d;border-color:rgba(255,77,109,.3);background:rgba(255,45,65,.12)}
-#smart-tools{width:100%;max-width:1200px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.smart-pill{border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;padding:9px 12px;border-radius:12px;cursor:pointer;font-weight:700}.smart-pill.active{background:rgba(255,52,72,.12);border-color:rgba(255,52,72,.28);color:#ff8a96}#result-count{margin-left:auto;color:var(--soft);font-size:13px}
-#now-playing-bar{position:fixed;left:16px;right:16px;bottom:16px;z-index:25;display:flex;align-items:center;gap:14px;padding:10px 14px;background:rgba(9,8,12,.84);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(20px);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.55);transform:translateY(120%);opacity:0;pointer-events:none;transition:.35s}
-#now-playing-bar.show{transform:translateY(0);opacity:1;pointer-events:auto}#now-playing-art{width:46px;height:46px;border-radius:12px;object-fit:cover}#np-copy{min-width:0;flex:1}#np-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#ff6675;font-weight:900}#np-title{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#np-time{font-size:11px;color:var(--soft)}#np-progress{width:160px;height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}#np-progress-fill{width:0;height:100%;background:linear-gradient(90deg,#ff3b3b,#d94dff)}#np-play{width:40px;height:40px;border:0;border-radius:50%;cursor:pointer;color:#fff;background:linear-gradient(135deg,#ff3b3b,#a71d35);font-weight:900}
-#np-bars{display:flex;gap:3px;height:20px;align-items:end}#np-bars span{width:3px;height:8px;border-radius:3px;background:#ff5c6e}#now-playing-bar.show.playing #np-bars span{animation:bar .65s ease-in-out infinite alternate}@keyframes bar{from{height:5px}to{height:18px}}
-@media(max-width:700px){header{padding:12px 14px}.brand p{display:none}#search-bar{width:150px}#smart-tools #result-count{width:100%;margin-left:0}#np-progress{display:none}#now-playing-bar{left:10px;right:10px;bottom:10px}}
+/* ---------- Fundal ---------- */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+.bg::before{
+  content:"";position:absolute;inset:-10%;
+  background:url('Selena.jpg') center/cover;filter:blur(60px) saturate(1.3) brightness(.38);
+  opacity:.75;transform:scale(1.1);
+}
+.bg::after{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(60% 45% at 15% 0%,rgba(255,77,94,.22),transparent 70%),
+    radial-gradient(50% 40% at 90% 10%,rgba(180,77,255,.20),transparent 70%),
+    linear-gradient(180deg,transparent 30%,var(--bg) 95%);
+}
+
+/* ---------- Header ---------- */
+header{
+  position:sticky;top:0;z-index:30;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:12px clamp(16px,4vw,40px);
+  background:rgba(8,8,11,.62);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand img{width:40px;height:40px;border-radius:12px;object-fit:cover;border:1px solid var(--line)}
+.brand strong{font-size:18px;letter-spacing:.2px}
+.tabs{display:flex;padding:4px;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px}
+.tab{padding:8px 18px;border-radius:999px;color:var(--muted);font-weight:600;font-size:14px;transition:.2s}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--grad);color:#fff;box-shadow:0 6px 22px rgba(255,77,94,.28)}
+.search{position:relative}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px;pointer-events:none}
+.search input{
+  width:230px;padding:9px 14px 9px 36px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--text);font:inherit;font-size:14px;outline:none;transition:width .25s,border-color .2s;
+}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{width:310px;border-color:rgba(255,77,94,.5)}
+
+/* ---------- Layout ---------- */
+main{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.hero{padding:clamp(40px,8vw,88px) 0 clamp(24px,4vw,40px);display:flex;flex-direction:column;gap:22px;align-items:flex-start}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.4px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.5);opacity:.6}}
+.hero h1{font-size:clamp(40px,8vw,84px);line-height:1;letter-spacing:-.035em;font-weight:800}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:520px;color:var(--muted);font-size:clamp(15px,2vw,18px)}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--surface);transition:transform .18s,box-shadow .18s,background .18s}
+.btn:hover{transform:translateY(-2px);background:var(--surface-2)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 10px 30px rgba(255,77,94,.3)}
+.btn.primary:hover{box-shadow:0 14px 38px rgba(255,77,94,.42)}
+.btn svg{font-size:16px}
+.stats{display:flex;gap:28px;margin-top:6px}
+.stats div b{display:block;font-size:24px;letter-spacing:-.02em}
+.stats div span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13px;font-weight:600;transition:.18s}
+.pill:hover{color:var(--text);background:var(--surface-2)}
+.pill.active{color:#ff8a96;background:rgba(255,77,94,.12);border-color:rgba(255,77,94,.35)}
+.pill svg{font-size:15px}
+.count{margin-left:auto;font-size:13px;color:var(--muted)}
+
+.panel[hidden]{display:none}
+
+/* ---------- Grid piese ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+.card{
+  position:relative;padding:12px;border-radius:var(--radius);
+  background:var(--surface);border:1px solid var(--line);
+  transition:transform .25s,border-color .25s,background .25s,box-shadow .25s;
+}
+.card:hover{transform:translateY(-5px);background:var(--surface-2);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.card.active{border-color:rgba(255,77,94,.55);background:rgba(255,77,94,.07);box-shadow:0 0 0 1px rgba(255,77,94,.25),0 20px 50px rgba(255,45,70,.14)}
+.cover{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#15151b}
+.cover img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card:hover .cover img{transform:scale(1.06)}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,hsl(var(--h) 85% 55% / .55),transparent 65%),linear-gradient(0deg,rgba(0,0,0,.45),transparent 50%);mix-blend-mode:normal}
+.play-fab{
+  position:absolute;right:10px;bottom:10px;z-index:2;width:46px;height:46px;border-radius:50%;
+  display:grid;place-items:center;font-size:20px;color:#fff;background:var(--grad);
+  box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transform:translateY(8px) scale(.9);transition:.22s;
+}
+.card:hover .play-fab,.card.active .play-fab,.cover:focus-visible .play-fab{opacity:1;transform:none}
+@media(hover:none){.play-fab{opacity:1;transform:none;width:40px;height:40px;font-size:17px}}
+.eq{position:absolute;left:12px;bottom:12px;z-index:2;display:none;gap:3px;align-items:flex-end;height:18px}
+.card.active .eq{display:flex}
+.eq span{width:4px;height:5px;border-radius:2px;background:#fff}
+.card.playing .eq span{animation:eq .7s ease-in-out infinite alternate}
+.card.playing .eq span:nth-child(2){animation-delay:.15s}
+.card.playing .eq span:nth-child(3){animation-delay:.3s}
+.card.playing .eq span:nth-child(4){animation-delay:.1s}
+@keyframes eq{from{height:4px}to{height:18px}}
+.card-body{display:flex;align-items:center;gap:8px;padding:12px 4px 4px}
+.card-title{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-actions{display:flex;gap:2px}
+.icon-btn{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:var(--muted);font-size:18px;transition:.18s}
+.icon-btn:hover{color:var(--text);background:var(--surface-2)}
+.icon-btn.fav.on{color:var(--accent)}
+.empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted)}
+
+/* ---------- Videoclipuri ---------- */
+.video-layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+.player-box{border-radius:var(--radius);overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.player-frame{position:relative;aspect-ratio:16/9;background:#000}
+.player-frame iframe,.player-frame #yt-player{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-info{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.video-info h2{font-size:clamp(18px,2.4vw,24px);letter-spacing:-.01em}
+.video-info .meta{font-size:13px;color:var(--muted)}
+.video-info .desc{color:var(--muted);font-size:14px}
+.video-actions{display:flex;gap:8px;flex-wrap:wrap}
+.video-list{display:flex;flex-direction:column;gap:6px;max-height:640px;overflow:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--surface-2) transparent}
+.vitem{display:flex;gap:12px;padding:8px;border-radius:14px;text-align:left;border:1px solid transparent;transition:.18s}
+.vitem:hover{background:var(--surface)}
+.vitem.active{background:rgba(255,77,94,.09);border-color:rgba(255,77,94,.3)}
+.vthumb{position:relative;flex:0 0 138px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#15151b}
+.vthumb img{width:100%;height:100%;object-fit:cover}
+.vinfo{min-width:0;display:flex;flex-direction:column;gap:3px;justify-content:center}
+.vtitle{font-weight:700;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vmeta{font-size:12px;color:var(--muted)}
+
+/* ---------- Footer ---------- */
+footer{margin-top:72px;padding:36px clamp(16px,4vw,40px) 40px;border-top:1px solid var(--line);background:rgba(0,0,0,.3)}
+.foot{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.foot-links{display:flex;gap:10px;flex-wrap:wrap}
+.foot small{color:var(--muted);display:block;margin-top:14px;font-size:13px}
+.qr{display:flex;align-items:center;gap:14px;padding:10px 16px 10px 10px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.qr img{width:72px;height:72px;border-radius:10px;background:#fff;object-fit:contain}
+.qr b{display:block;font-size:14px}
+.qr span{font-size:13px;color:var(--muted)}
+
+/* ---------- Player jos ---------- */
+#player{
+  position:fixed;left:50%;bottom:16px;z-index:40;width:min(980px,calc(100% - 24px));
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;
+  padding:10px 16px 10px 10px;border-radius:22px;
+  background:rgba(14,13,18,.8);backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5);
+  border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.6);
+  transform:translate(-50%,140%);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.3,1),opacity .3s;
+}
+#player.show{transform:translate(-50%,0);opacity:1}
+.p-info{display:flex;align-items:center;gap:12px;min-width:0}
+.p-art{width:58px;height:58px;border-radius:14px;object-fit:cover;flex:none}
+.p-text{min-width:0}
+.p-title{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-sub{font-size:12px;color:var(--muted)}
+.p-center{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(380px,36vw)}
+.p-controls{display:flex;align-items:center;gap:6px}
+.p-controls .icon-btn{font-size:20px;width:38px;height:38px}
+.p-controls .icon-btn.on{color:var(--accent)}
+.p-play{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#fff;background:var(--grad);box-shadow:0 8px 22px rgba(255,77,94,.35);transition:transform .15s}
+.p-play:hover{transform:scale(1.07)}
+.p-seek{display:flex;align-items:center;gap:10px;width:100%;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.p-seek span{min-width:34px}
+.p-seek span:last-child{text-align:right}
+.p-right{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.p-right .icon-btn{font-size:19px}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,#fff var(--v,0%),rgba(255,255,255,.14) var(--v,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;border:0;opacity:0;transition:opacity .15s;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:0;opacity:0;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:focus-visible::-webkit-slider-thumb{opacity:1}
+input[type=range]:hover::-moz-range-thumb,input[type=range]:focus-visible::-moz-range-thumb{opacity:1}
+#vol{width:92px}
+
+.toast{position:fixed;left:50%;top:78px;z-index:60;transform:translate(-50%,-20px);opacity:0;padding:10px 18px;border-radius:999px;background:rgba(20,20,26,.95);border:1px solid var(--line);font-size:13px;font-weight:600;pointer-events:none;transition:.3s}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+/* ---------- Responsive ---------- */
+@media(max-width:960px){
+  .video-layout{grid-template-columns:1fr}
+  .video-list{max-height:none;overflow:visible}
+  .p-right .vol-wrap{display:none}
+}
+@media(max-width:720px){
+  header{gap:10px}
+  .brand{margin-right:0;flex:1}
+  .search{order:3;width:100%}
+  .search input,.search input:focus{width:100%}
+  .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .card{padding:8px}
+  .card-body{padding:10px 2px 2px}
+  .card-title{font-size:13px}
+  .stats{gap:20px}
+  #player{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 12px 8px 8px;bottom:10px}
+  .p-center{width:auto}
+  .p-seek,.p-right,.p-controls .skip-prev,.p-controls .shuffle{display:none}
+  .p-art{width:48px;height:48px}
+  #player .mini-progress{display:block}
+  .vthumb{flex-basis:120px}
+}
+#player .mini-progress{display:none;position:absolute;left:14px;right:14px;bottom:0;height:2px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+#player .mini-progress i{display:block;height:100%;width:0;background:var(--grad)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
-
-<style>
-@keyframes pulse {
-  0% { transform:scale(1); box-shadow:0 0 18px rgba(255,0,0,0.8); }
-  50% { transform:scale(1.05); box-shadow:0 0 30px rgba(255,0,0,1); }
-  100% { transform:scale(1); box-shadow:0 0 18px rgba(255,0,0,0.8); }
-}
-#instagram-qr img:hover {
-  transform:scale(1.12) !important;
-  box-shadow:0 0 40px rgba(255, 0, 0, 1) !important;
-}
-</style>
-
 </head>
 <body>
-<div class="page">
+<div class="bg" aria-hidden="true"></div>
+
 <header>
-    <div class="brand" aria-hidden="false">
-        <img src="channels4_profile.jpg" alt="logo AdamMM">
-        <div>
-            <h1>AdamMM Music</h1>
-            <p>Beaturi și melodii originale</p>
-        </div>
-    </div>
-    <div style="margin-left:auto;">
-        <input id="search-bar" type="text" placeholder="Caută..." aria-label="Căutare">
-    </div>
+  <a class="brand" href="#" aria-label="AdamMM Music">
+    <img src="channels4_profile.jpg" alt="">
+    <strong>AdamMM</strong>
+  </a>
+  <nav class="tabs" role="tablist" aria-label="Secțiuni">
+    <button class="tab active" role="tab" id="t-songs" data-tab="songs" aria-selected="true">Piese</button>
+    <button class="tab" role="tab" id="t-videos" data-tab="videos" aria-selected="false">Videoclipuri</button>
+  </nav>
+  <label class="search">
+    <svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 0 1 6.32 12.9l5.4 5.4-1.42 1.4-5.4-5.38A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>
+    <input id="search" type="search" placeholder="Caută piese..." aria-label="Căutare" autocomplete="off">
+  </label>
 </header>
 
 <main>
-    <div class="tabs" role="tablist" aria-label="Taburi">
-        <button class="tab-button active" data-tab="songs" aria-selected="true">Piese</button>
-        <button class="tab-button" data-tab="videos" aria-selected="false">Videoclipuri</button>
+  <section class="hero">
+    <span class="eyebrow"><i></i> Muzică originală</span>
+    <h1>Beaturi și melodii<br><span>fără filtru.</span></h1>
+    <p>Toate piesele și videoclipurile AdamMM, într-un singur loc. Apasă play și lasă muzica să meargă.</p>
+    <div class="cta">
+      <button class="btn primary" id="play-all"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Redă tot</button>
+      <button class="btn" id="shuffle-all"><svg viewBox="0 0 24 24"><path d="M17 3h4v4l-1.5-1.5L15.4 9.6 14 8.2l4.1-4.1L17 3zM3 7h3.6c1.3 0 2.5.6 3.3 1.6l1.1 1.4-1.2 1.6L8.9 10.4A1 1 0 0 0 8.1 10H3V7zm12.4 5.8L14 14.2l4.1 4.1L17 19.4V21h4v-4l-1.5 1.5-4.1-4.1-.9-1.6zM3 17v-2h5.1c.3 0 .6-.1.8-.4L15 7.6A4.4 4.4 0 0 1 18.4 6H21v2h-2.6c-.6 0-1.2.3-1.6.8l-6.1 7a3.3 3.3 0 0 1-2.5 1.2H3z"/></svg>Shuffle</button>
+      <a class="btn" href="https://www.youtube.com/@AdamMMof" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg>YouTube</a>
     </div>
-    <div id="smart-tools">
-        <button class="smart-pill" id="favorites-filter">♡ Favorite</button>
-        <button class="smart-pill" id="shuffle-btn">⤨ Shuffle</button>
-        <button class="smart-pill" id="clear-filter">↺ Toate</button>
-        <span id="result-count"></span>
+    <div class="stats">
+      <div><b id="stat-songs">0</b><span>Piese</span></div>
+      <div><b id="stat-videos">0</b><span>Videoclipuri</span></div>
     </div>
+  </section>
 
-    <div id="tab-songs" class="tab-panel active" role="tabpanel">
-        <section id="music-list" aria-label="Lista piese"></section>
+  <!-- PIESE -->
+  <section class="panel" id="panel-songs" role="tabpanel" aria-labelledby="t-songs">
+    <div class="toolbar">
+      <button class="pill" id="fav-filter"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.2 1 4 2.2h4C14.800 6 16 5 18 5c3.300 0 5.100 3.400 3.600 6.800C19.500 16.400 12 21 12 21z"/></svg>Favorite</button>
+      <button class="pill" id="clear-filter">↺ Toate</button>
+      <span class="count" id="count" aria-live="polite"></span>
     </div>
+    <div class="grid" id="grid"></div>
+  </section>
 
-    <div id="tab-videos" class="tab-panel" role="tabpanel">
-        <section id="videos-section" aria-label="Videoclipuri">
-            <div class="yt-grid">
-                <div class="video-player" id="video-player">
-                    <div class="player-frame">
-                        
-<!-- removed next-overlay --> <div id="next-overlay" style="display:none" style="position:absolute;bottom:12%;right:4%;background:linear-gradient(90deg,#ff3b3b,#cc2a2a);color:#fff;padding:12px 20px;border-radius:16px;font-weight:900;cursor:pointer;font-size:15px;opacity:0;transition:opacity .4s, transform .4s;transform:translateY(18px);z-index:5;display:flex;align-items:center;gap:8px;box-shadow:0 0 22px rgba(255,60,60,0.5);">
- REMOVED
-</div>
-<iframe id="featured-video" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="Video player"></iframe>
-                    </div>
-<div class="video-meta">
-                        <h2 id="featured-title" class="video-title">Videoclip selectat</h2>
-                        <div class="channel-row">
-                            <div class="channel-info">
-                                <img src="channels4_profile.jpg" alt="avatar" class="channel-avatar">
-                                <div>
-                                    <div id="featured-channel" class="channel-name">AdamMMof</div>
-                                    <div id="featured-stats" class="stats-row"><span id="featured-views">0</span> • <span id="featured-date">Data</span></div>
-                                </div>
-                            </div>
-                            <div>
-                                <button id="subscribe-btn" class="yt-btn" aria-pressed="false">Abonează-te</button>
-                            
-<button id="next-btn" style="border:none;background:linear-gradient(90deg,#ff4747,#cc2929);color:#fff;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;opacity:0.95;">NEXT</button>
-
-                        </div>
-                        </div>
-
-                        <div class="action-row" role="toolbar" aria-label="Acțiuni">
-                            <button class="yt-btn" id="like-btn">Like</button>
-                            <button class="yt-btn" id="dislike-btn">Dislike</button>
-                            <button class="yt-btn" id="share-btn">Share</button>
-                        </div>
-
-                        <div id="featured-desc" class="video-description">Descriere videoclip — aici poți adăuga detalii, versuri, etc.</div>
-                        <button id="desc-toggle" class="yt-btn" style="margin-top:8px;">Arată mai mult</button>
-
-<div id="instagram-qr" style="margin-top:18px; text-align:center; width:100%; display:block;">
-    <a href="https://www.instagram.com/ANNDY17_3" target="_blank" rel="noopener noreferrer" title="Urmărește pe Instagram">
-        <img src="anndy17_3_qr.png" alt="Instagram QR Code" style="width:120px; transition:0.3s; animation:pulse 2s infinite; display:block; margin:0 auto; filter: saturate(500%) hue-rotate(0deg) brightness(120%); box-shadow: 0 0 18px rgba(255, 0, 0, 0.8);">
-    </a>
-    <p style="color:#fff; font-size:14px; margin-top:6px;">Instagram: @ANNDY17_3</p>
-</div>
-
-                    </div>
-                </div>
-
-                <aside class="suggestions" id="suggestions" aria-label="Sugestii videoclipuri"></aside>
-            </div>
-        </section>
+  <!-- VIDEOCLIPURI -->
+  <section class="panel" id="panel-videos" role="tabpanel" aria-labelledby="t-videos" hidden>
+    <div class="video-layout">
+      <div class="player-box">
+        <div class="player-frame"><div id="yt-player"></div></div>
+        <div class="video-info">
+          <h2 id="v-title">Videoclip</h2>
+          <div class="meta" id="v-meta"></div>
+          <p class="desc" id="v-desc"></p>
+          <div class="video-actions">
+            <button class="btn primary" id="v-next">Următorul ›</button>
+            <a class="btn" id="v-yt" href="https://www.youtube.com/@AdamMMof" target="_blank" rel="noopener noreferrer">Deschide pe YouTube</a>
+            <button class="btn" id="v-share">Share</button>
+          </div>
+        </div>
+      </div>
+      <aside class="video-list" id="video-list" aria-label="Lista videoclipuri"></aside>
     </div>
+  </section>
 </main>
 
-<div id="now-playing-bar" aria-live="polite">
-    <img id="now-playing-art" src="Euyt.jpg" alt="Copertă piesă">
-    <div id="np-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-    <div id="np-copy"><div id="np-label">ACUM REDĂ</div><div id="np-title">Nicio piesă</div><div id="np-time">0:00 / 0:00</div></div>
-    <div id="np-progress"><div id="np-progress-fill"></div></div>
-    <button id="np-play" type="button" aria-label="Play/Pause">▶</button>
-</div>
-
 <footer>
-    <p>&copy; 2025 AdamMM Music.ro — Toate drepturile rezervate.</p>
-
+  <div class="foot">
+    <div>
+      <div class="foot-links">
+        <a class="btn" href="https://www.youtube.com/@AdamMMof" target="_blank" rel="noopener noreferrer">YouTube · @AdamMMof</a>
+        <a class="btn" href="https://www.instagram.com/ANNDY17_3" target="_blank" rel="noopener noreferrer">Instagram · @ANNDY17_3</a>
+      </div>
+      <small>&copy; 2025 AdamMM Music — Toate drepturile rezervate.</small>
+    </div>
+    <a class="qr" href="https://www.instagram.com/ANNDY17_3" target="_blank" rel="noopener noreferrer" title="Urmărește pe Instagram">
+      <img src="anndy17_3_qr.png" alt="Cod QR Instagram" loading="lazy">
+      <div><b>Urmărește-mă</b><span>Scanează sau apasă</span></div>
+    </a>
+  </div>
 </footer>
+
+<!-- Player -->
+<div id="player" role="region" aria-label="Player muzică">
+  <div class="p-info">
+    <img class="p-art" id="p-art" src="Euyt.jpg" alt="">
+    <div class="p-text">
+      <div class="p-title" id="p-title">Nicio piesă</div>
+      <div class="p-sub">AdamMM</div>
+    </div>
+  </div>
+  <div class="p-center">
+    <div class="p-controls">
+      <button class="icon-btn shuffle" id="p-shuffle" aria-label="Shuffle" title="Shuffle"><svg viewBox="0 0 24 24"><path d="M17 3h4v4l-1.5-1.5L15.4 9.6 14 8.2l4.1-4.1L17 3zM3 7h3.600c1.300 0 2.500.6 3.300 1.600l1.100 1.400-1.200 1.600L8.900 10.400A1 1 0 0 0 8.100 10H3V7zm12.400 5.800L14 14.200l4.100 4.100L17 19.400V21h4v-4l-1.500 1.500-4.100-4.100-.9-1.600zM3 17v-2h5.100c.3 0 .6-.1.8-.4L15 7.600A4.400 4.400 0 0 1 18.400 6H21v2h-2.600c-.6 0-1.200.3-1.600.8l-6.100 7a3.300 3.300 0 0 1-2.500 1.200H3z"/></svg></button>
+      <button class="icon-btn skip-prev" id="p-prev" aria-label="Piesa anterioară"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.500 6 8.500 6V6z"/></svg></button>
+      <button class="p-play" id="p-play" aria-label="Play / Pauză"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="icon-btn" id="p-next" aria-label="Piesa următoare"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.500-6L6 6z"/></svg></button>
+    </div>
+    <div class="p-seek">
+      <span id="p-cur">0:00</span>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Poziție în piesă">
+      <span id="p-dur">0:00</span>
+    </div>
+  </div>
+  <div class="p-right">
+    <div class="vol-wrap" style="display:flex;align-items:center;gap:8px">
+      <svg viewBox="0 0 24 24" style="font-size:18px;color:var(--muted)"><path d="M3 9v6h4l5 5V4L7 9H3zm13.500 3A4.500 4.500 0 0 0 14 8v8a4.500 4.500 0 0 0 2.500-4z"/></svg>
+      <input type="range" id="vol" min="0" max="1" step="0.01" value="1" aria-label="Volum">
+    </div>
+  </div>
+  <div class="mini-progress"><i id="mini-fill"></i></div>
 </div>
 
-<!-- YouTube bottom bar (mică, dreapta jos) -->
-<div id="yt-bar" role="region" aria-label="YouTube channel link">
-    <div class="pulse" aria-hidden="true"></div>
-    <a class="bar-link" href="https://www.youtube.com/@AdamMMof" target="_blank" rel="noopener noreferrer">YouTube — @AdamMMof</a>
-</div>
-
-<!-- Audio elements -->
-<audio id="intro-audio" src="intro.mp3" preload="auto"></audio>
-<audio id="click-audio" src="click.mp3" preload="auto"></audio>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
+/* ============ DATE ============ */
 const songs = [
-{ id: 'audio1', title: 'Germanusu', image: 'Euyt.jpg', audio: 'Germanusu.mp3' },
-{ id: 'audio2', title: 'Fara reguli', image: 'Euyt.jpg', audio: 'Fara reguli.mp3' },
-{ id: 'audio3', title: 'CulorideGri', image: 'Euyt.jpg', audio: 'CulorideGri.mp3' },
-{ id: 'audio4', title: 'Dincolo de Linia Fină', image: 'Euyt.jpg', audio: 'Dincolo de Linia Fină.mp3' },
-{ id: 'audio5', title: 'Ecouri din Tăcere', image: 'Euyt.jpg', audio: 'Ecouri din Tăcere oficial.mp3' },
-{ id: 'audio6', title: 'Azi, nu mâine', image: 'Euyt.jpg', audio: 'Azi, nu mâine.mp3' },
-{ id: 'audio7', title: 'Eu', image: 'Euyt.jpg', audio: 'Eu.mp3' },
-{ id: 'audio8', title: 'Pe Marginea Haosului', image: 'Euyt.jpg', audio: 'Pe Marginea Haosului.mp3' },
-{ id: 'audio9', title: 'Fara Harta', image: 'Euyt.jpg', audio: 'Fara Harta.mp3' },
-{ id: 'audio10', title: 'Schimbare de perspectivă', image: 'Euyt.jpg', audio: 'Schimbare de perspectivă v1.mp3' },
-{ id: 'audio11', title: 'Stele Pe Cer', image: 'Euyt.jpg', audio: 'Stele Pe Cer 2000.mp3' },
-{ id: 'audio12', title: 'Vise de Cristal', image: 'Euyt.jpg', audio: 'Vise de Cristal.mp3' },
-{ id: 'audio13', title: 'Sub Stelele Noastre', image: 'Euyt.jpg', audio: 'Sub Stelele Noastre 2000.mp3' },
-{ id: 'audio14', title: 'Umdre si lumina', image: 'Euyt.jpg', audio: 'Umdre si lumina v3.mp3' },
-{ id: 'audio15', title: 'Sotto lo Stesso Cielo', image: 'Euyt.jpg', audio: 'Sotto lo Stesso Cielo.mp3' },
-{ id: 'audio16', title: 'Adevăr pe mute', image: 'Euyt.jpg', audio: 'Adevăr pe mute.mp3' },
-{ id: 'audio17', title: 'Alegeri și Risc', image: 'Euyt.jpg', audio: 'Alegeri și Risc.mp3' },
-{ id: 'audio18', title: 'E O Stea', image: 'Euyt.jpg', audio: 'E O Stea.mp3' },
-{ id: 'audio19', title: 'Inima Pustie', image: 'Euyt.jpg', audio: 'Inima Pustie.mp3' },
-{ id: 'audio20', title: 'Steaua Mea', image: 'Euyt.jpg', audio: 'Steaua Mea.mp3' },
-{ id: 'audio21', title: 'Stele pe cer2', image: 'Euyt.jpg', audio: 'Stele pe cer.mp3' },
-{ id: 'audio22', title: 'Suflet dezarmat', image: 'Euyt.jpg', audio: 'Suflet dezarmat.mp3' },
-{ id: 'audio23', title: 'Real în 4K', image: 'Euyt.jpg', audio: 'Real în 4K.mp3' },
-{ id: 'audio24', title: 'Pe cont propriu', image: 'Euyt.jpg', audio: 'Pe cont propriu v2.mp3' },
-{ id: 'audio25', title: 'Nedrept', image: 'Euyt.jpg', audio: 'Nedrept.mp3' },
-{ id: 'audio26', title: 'Multe', image: 'Euyt.jpg', audio: 'Multe.mp3' },
-{ id: 'audio27', title: 'Internet', image: 'Euyt.jpg', audio: 'IDK.mp3' },
-{ id: 'audio28', title: 'Contra curentului', image: 'Euyt.jpg', audio: 'Contra curentului.mp3' },
-{ id: 'audio29', title: 'Contraste', image: 'Euyt.jpg', audio: 'Contraste.mp3' },
-{ id: 'audio30', title: 'Iubire sau doar chin', image: 'Euyt.jpg', audio: 'Iubire sau doar chin.mp3' },
-{ id: 'audio31', title: 'Simt vibe-ul rau', image: 'Euyt.jpg', audio: 'Simt vibe-ul rau.mp3' },
-{ id: 'audio32', title: 'Mișcă talia', image: 'Euyt.jpg', audio: 'Mișcă talia.mp3' },
-{ id: 'audio33', title: 'Între oglinzi', image: 'Euyt.jpg', audio: 'Între oglinzi.mp3' },
-{ id: 'audio34', title: 'Valentin', image: 'Euyt.jpg', audio: 'Valentin.mp3' },
-{ id: 'audio35', title: 'Iubirea mea', image: 'Euyt.jpg', audio: 'Iubirea mea.mp3' },
-{ id: 'audio36', title: 'Eu Contra Lumii', image: 'Euyt.jpg', audio: 'Eu Contra Lumii oficial.mp3' },
-{ id: 'audio37', title: 'Mai Mult', image: 'Euyt.jpg', audio: 'Mai Mult.mp3' },
-{ id: 'audio38', title: 'Dragoste pentru Valentin', image: 'Euyt.jpg', audio: 'Dragoste pentru Valentin.mp3' },
-{ id: 'audio39', title: 'Dragostea ca Otravă', image: 'Euyt.jpg', audio: 'Dragostea ca Otravă.mp3' },
-{ id: 'audio40', title: 'Dualitate', image: 'Euyt.jpg', audio: 'Dualitate.mp3' },
-{ id: 'audio41', title: 'Iluzii Sparte', image: 'Euyt.jpg', audio: 'Iluzii Sparte.mp3' },
-{ id: 'audio42', title: 'În Oglindă', image: 'Euyt.jpg', audio: 'In oglindaF.mp3' },
-{ id: 'audio43', title: 'Pe buze tu', image: 'Euyt.jpg', audio: 'Pe buze tu.mp3' },
-{ id: 'audio44', title: 'Spuneai ca ma iubesti', image: 'Euyt.jpg', audio: 'Osky2.mp3' },
-{ id: 'audio45', title: 'doar noi doi', image: 'Euyt.jpg', audio: 'Te-am găsit când lumea părea.mp3' },
-{ id: 'audio46', title: 'Ți-ai bătut joc de un înger', image: 'Euyt.jpg', audio: 'Ți-ai bătut joc de un înger.mp3' },
-{ id: 'audio47', title: 'Sterge naiba lacrima', image: 'Euyt.jpg', audio: 'sterge naiba lacrima4.mp3' },
-{ id: 'audio48', title: 'Blestem pentru o mincinoasă', image: 'Euyt.jpg', audio: 'Blestem pentru o mincinoasă.mp3' }
+  { id:'audio1',  title:'Germanusu', audio:'Germanusu.mp3' },
+  { id:'audio2',  title:'Fara reguli', audio:'Fara reguli.mp3' },
+  { id:'audio3',  title:'CulorideGri', audio:'CulorideGri.mp3' },
+  { id:'audio4',  title:'Dincolo de Linia Fină', audio:'Dincolo de Linia Fină.mp3' },
+  { id:'audio5',  title:'Ecouri din Tăcere', audio:'Ecouri din Tăcere oficial.mp3' },
+  { id:'audio6',  title:'Azi, nu mâine', audio:'Azi, nu mâine.mp3' },
+  { id:'audio7',  title:'Eu', audio:'Eu.mp3' },
+  { id:'audio8',  title:'Pe Marginea Haosului', audio:'Pe Marginea Haosului.mp3' },
+  { id:'audio9',  title:'Fara Harta', audio:'Fara Harta.mp3' },
+  { id:'audio10', title:'Schimbare de perspectivă', audio:'Schimbare de perspectivă v1.mp3' },
+  { id:'audio11', title:'Stele Pe Cer', audio:'Stele Pe Cer 2000.mp3' },
+  { id:'audio12', title:'Vise de Cristal', audio:'Vise de Cristal.mp3' },
+  { id:'audio13', title:'Sub Stelele Noastre', audio:'Sub Stelele Noastre 2000.mp3' },
+  { id:'audio14', title:'Umdre si lumina', audio:'Umdre si lumina v3.mp3' },
+  { id:'audio15', title:'Sotto lo Stesso Cielo', audio:'Sotto lo Stesso Cielo.mp3' },
+  { id:'audio16', title:'Adevăr pe mute', audio:'Adevăr pe mute.mp3' },
+  { id:'audio17', title:'Alegeri și Risc', audio:'Alegeri și Risc.mp3' },
+  { id:'audio18', title:'E O Stea', audio:'E O Stea.mp3' },
+  { id:'audio19', title:'Inima Pustie', audio:'Inima Pustie.mp3' },
+  { id:'audio20', title:'Steaua Mea', audio:'Steaua Mea.mp3' },
+  { id:'audio21', title:'Stele pe cer2', audio:'Stele pe cer.mp3' },
+  { id:'audio22', title:'Suflet dezarmat', audio:'Suflet dezarmat.mp3' },
+  { id:'audio23', title:'Real în 4K', audio:'Real în 4K.mp3' },
+  { id:'audio24', title:'Pe cont propriu', audio:'Pe cont propriu v2.mp3' },
+  { id:'audio25', title:'Nedrept', audio:'Nedrept.mp3' },
+  { id:'audio26', title:'Multe', audio:'Multe.mp3' },
+  { id:'audio27', title:'Internet', audio:'IDK.mp3' },
+  { id:'audio28', title:'Contra curentului', audio:'Contra curentului.mp3' },
+  { id:'audio29', title:'Contraste', audio:'Contraste.mp3' },
+  { id:'audio30', title:'Iubire sau doar chin', audio:'Iubire sau doar chin.mp3' },
+  { id:'audio31', title:'Simt vibe-ul rau', audio:'Simt vibe-ul rau.mp3' },
+  { id:'audio32', title:'Mișcă talia', audio:'Mișcă talia.mp3' },
+  { id:'audio33', title:'Între oglinzi', audio:'Între oglinzi.mp3' },
+  { id:'audio34', title:'Valentin', audio:'Valentin.mp3' },
+  { id:'audio35', title:'Iubirea mea', audio:'Iubirea mea.mp3' },
+  { id:'audio36', title:'Eu Contra Lumii', audio:'Eu Contra Lumii oficial.mp3' },
+  { id:'audio37', title:'Mai Mult', audio:'Mai Mult.mp3' },
+  { id:'audio38', title:'Dragoste pentru Valentin', audio:'Dragoste pentru Valentin.mp3' },
+  { id:'audio39', title:'Dragostea ca Otravă', audio:'Dragostea ca Otravă.mp3' },
+  { id:'audio40', title:'Dualitate', audio:'Dualitate.mp3' },
+  { id:'audio41', title:'Iluzii Sparte', audio:'Iluzii Sparte.mp3' },
+  { id:'audio42', title:'În Oglindă', audio:'In oglindaF.mp3' },
+  { id:'audio43', title:'Pe buze tu', audio:'Pe buze tu.mp3' },
+  { id:'audio44', title:'Spuneai ca ma iubesti', audio:'Osky2.mp3' },
+  { id:'audio45', title:'doar noi doi', audio:'Te-am găsit când lumea părea.mp3' },
+  { id:'audio46', title:'Ți-ai bătut joc de un înger', audio:'Ți-ai bătut joc de un înger.mp3' },
+  { id:'audio47', title:'Sterge naiba lacrima', audio:'sterge naiba lacrima4.mp3' },
+  { id:'audio48', title:'Blestem pentru o mincinoasă', audio:'Blestem pentru o mincinoasă.mp3' }
 ];
-const youtubeVideos = [
-{ title: 'Nu mai te caut',embedId: '0-I9quMmBF8',views: '9 vizionări', date: 'acum 1 oră',desc: 'Povestea durerii care nu se vindecă.'},
-{ title: 'Nu mai pot', embedId: 'MgFINrDO7K0', views: '9 vizionări', date: 'acum 1 oră', desc: 'Povestea durerii care nu se vindecă.' },
-{ title: 'Suferința | Povestea durerii care nu se vindecă', embedId: 'szbPw6Da3oM', views: '237 vizionări', date: 'acum 1 lună', desc: 'O melodie despre rănile care nu se văd, dar dor cel mai tare... #suferinta #muzica #romania' },
-{ title: 'Demonii rând', embedId: 'Dk2byULdVMk', views: '26 vizionări', date: 'acum 2 săptămâni', desc: 'Videoclip nou - Demonii rând' },
-{ title: 'Antidot (visual)', embedId: 'qfzWXK9NQ0c', views: '199 vizionări', date: 'acum 6 luni', desc: 'Clip oficial - Antidot (visual)' },
-{ title: 'Din Mii (visual)', embedId: 'o8tgRX2xSZs', views: '233 vizionări', date: 'acum 7 luni', desc: 'Acustic session - Din Mii (visual)' },
-{ title: 'Iubire cu otravă (visual)', embedId: 'iAPKTCGDvbo', views: '866 vizionări', date: 'acum 8 luni', desc: 'Videoclip - Iubire cu otravă (visual)' },
-{ title: 'Iadul Tău', embedId: 'bzCbWfUifwc', views: '68 vizionări', date: 'acum 8 luni', desc: 'Videoclip - Iadul Tău' },
-{ title: 'Baby, tu ești toxică (visual)', embedId: 'v16JuylUbxw', views: '609 vizionări', date: 'acum 8 luni', desc: 'Clip oficial - Baby, tu ești toxică (visual)' },
-{ title: 'Toxic love (visual)', embedId: 'PeJf27TeoGY', views: '102 vizionări', date: 'acum 8 luni', desc: 'Clip - Toxic love (visual)' },
-{ title: 'Ce s-a întâmplat cu noi (visual)', embedId: 'cBZ0vtGBs8g', views: '61 vizionări', date: 'acum 11 luni', desc: 'Videoclip - Ce s-a întâmplat cu noi (visual)' },
-{ title: 'Împărăția Gheții (visual)', embedId: 'csWXCLusRkI', views: '63 vizionări', date: 'acum 11 luni', desc: 'Videoclip oficial - Împărăția Gheții (visual)' },
-{ title: 'Iubirea Toxică', embedId: 'mzgZI19Oj_A', views: '73 vizionări', date: 'acum 1 an', desc: 'Hit-ul nostru - Iubirea Toxică' }
-];
-let currentlyPlaying = null;
-let currentVolume = 1.0;
-let introPlayed = false;
-function escapeHtml(str){return String(str||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function formatTime(seconds){if(!isFinite(seconds))return '0:00';const minutes=Math.floor(seconds/60);const remainingSeconds=Math.floor(seconds%60);return `${minutes}:${remainingSeconds.toString().padStart(2,'0')}`;}
-function createSongCard(song){const safeFilename = song.title.replace(/[^a-z0-9\-\._\s]/gi,'_') + '.mp3';return `
-    <div class="song-card" id="card-${song.id}" data-song-title="${escapeHtml(song.title)}">
-        <button class="favorite-button" type="button" aria-label="Adaugă la favorite" title="Favorite">♡</button>
-        <img src="${song.image}" alt="${escapeHtml(song.title)}" id="image${song.id.replace('audio','')}">
-        <div class="song-title">${escapeHtml(song.title)}</div>
-        <div class="audio-controls">
-            <div style="display:flex;gap:10px;justify-content:center;width:100%;">
-                <button onclick="playAudio('${song.id}','image${song.id.replace('audio','')}')" class="play-button">Play</button>
-                <a class="download-button" href="${encodeURI(song.audio)}" download="${encodeURI(safeFilename)}" title="Descarcă ${escapeHtml(song.title)}">Descarcă</a>
-            </div>
-            <div style="width:100%"><input type="range" min="0" max="1" step="0.05" value="${currentVolume}" class="volume-slider" oninput="adjustVolume('${song.id}', this.value)"></div>
-            <div class="progress-container"><div class="progress-bar" id="progress-${song.id}"></div></div>
-            <div class="time-display"><span id="current-${song.id}">0:00</span> / <span id="duration-${song.id}">0:00</span></div>
-        </div>
-        <audio id="${song.id}" src="${song.audio}" preload="none" onloadedmetadata="setDuration('${song.id}')" ontimeupdate="updateProgress('${song.id}')"></audio>
-    </div>
-`;}
-function createSuggestItem(video){const thumb = `https://img.youtube.com/vi/${video.embedId}/mqdefault.jpg`;return `
-    <div class="suggest-item" role="button" tabindex="0" onclick="setFeaturedVideo('${video.embedId}','${escapeHtml(video.title)}','${escapeHtml(video.desc)}','${escapeHtml(video.views)}','${escapeHtml(video.date)}')" onkeydown="if(event.key==='Enter' || event.key===' ') setFeaturedVideo('${video.embedId}','${escapeHtml(video.title)}','${escapeHtml(video.desc)}','${escapeHtml(video.views)}','${escapeHtml(video.date)}')">
-        <div class="suggest-thumb"><img src="${thumb}" alt="${escapeHtml(video.title)} thumbnail"></div>
-        <div class="suggest-info">
-            <p class="suggest-title">${escapeHtml(video.title)}</p>
-            <p class="suggest-meta">${escapeHtml(video.views)} • ${escapeHtml(video.date)}</p>
-        </div>
-    </div>
-`;}
-function setFeaturedVideo(embedId, title, desc = '', views = '0', date = ''){const iframe = document.getElementById('featured-video');const titleEl = document.getElementById('featured-title');const descEl = document.getElementById('featured-desc');const viewsEl = document.getElementById('featured-views');const dateEl = document.getElementById('featured-date');playClick();if(!iframe) return;iframe.style.opacity = 0;setTimeout(()=>{iframe.src = `https://www.youtube.com/embed/${embedId}?rel=0&autoplay=1&controls=1&modestbranding=1`;titleEl.textContent = title || 'Videoclip';descEl.textContent = desc || '';viewsEl.textContent = views || '0';dateEl.textContent = date || '';iframe.style.opacity = 1;iframe.scrollIntoView({ behavior: 'smooth', block: 'center' });},220);}
-window.setDuration = function(audioId){const audio = document.getElementById(audioId);const durationElement = document.getElementById(`duration-${audioId}`);if(audio && durationElement && audio.duration) durationElement.textContent = formatTime(audio.duration);};
-window.updateProgress = function(audioId){const audio = document.getElementById(audioId);const progressBar = document.getElementById(`progress-${audioId}`);const currentTimeElement = document.getElementById(`current-${audioId}`);if(!audio||!progressBar||!currentTimeElement) return;const progress = audio.duration ? (audio.currentTime/audio.duration)*100 : 0;progressBar.style.width = `${progress}%`;currentTimeElement.textContent = formatTime(audio.currentTime);};
-window.adjustVolume = function(audioId,value){const audio=document.getElementById(audioId);currentVolume=parseFloat(value);if(audio) audio.volume=currentVolume;};
-window.playAudio = function(audioId,imageId){const audio=document.getElementById(audioId);const image=document.getElementById(imageId);const button=document.querySelector(`#card-${audioId} .play-button`);if(!audio) return;playIntroOnce();if(currentlyPlaying && currentlyPlaying!==audio){currentlyPlaying.pause();const currentImage=document.getElementById(`image${currentlyPlaying.id.replace('audio','')}`);const currentButton=document.querySelector(`#card-${currentlyPlaying.id} .play-button`);if(currentImage){currentImage.classList.remove('rotating','glow-red')}if(currentButton) currentButton.textContent='Play'}if(audio.paused){audio.play().catch(()=>{});if(image){image.classList.add('rotating','glow-red')}if(button) button.textContent='Pause';currentlyPlaying=audio;audio.volume=currentVolume}else{audio.pause();if(image){image.classList.remove('rotating','glow-red')}if(button) button.textContent='Play';currentlyPlaying=null}audio.addEventListener('ended',()=>{if(image) image.classList.remove('rotating','glow-red');if(button) button.textContent='Play';currentlyPlaying=null;const idx=songs.findIndex(s=>s.id===audioId);const candidates=songs.filter(s=>s.id!==audioId);const next=window.shuffleMode&&candidates.length?candidates[Math.floor(Math.random()*candidates.length)]:songs[(idx+1)%songs.length];if(next) setTimeout(()=>{playAudio(next.id, `image${next.id.replace('audio','')}`)},400);},{once:true});playClick();};
-function playClick(){const c=document.getElementById('click-audio');if(!c) return;try{c.currentTime=0;c.play().catch(()=>{});}catch(e){}}
-function playIntroOnce(){if(introPlayed) return;introPlayed=true;const intro=document.getElementById('intro-audio');if(!intro) return;try{intro.currentTime=0;intro.play().catch(()=>{});}catch(e){}}
-function setActiveTab(tabName){document.querySelectorAll('.tab-button').forEach(btn=>{const isActive = btn.dataset.tab===tabName;btn.classList.toggle('active', isActive);btn.setAttribute('aria-selected', isActive ? 'true' : 'false');});document.querySelectorAll('.tab-panel').forEach(panel=>{panel.classList.toggle('active', panel.id==='tab-'+tabName)});const search=document.getElementById('search-bar');if(search){search.placeholder = tabName==='videos' ? 'Caută videoclipuri...' : 'Caută piese...';search.value='';search.dispatchEvent(new Event('input'))}playClick()}
-document.querySelectorAll('.tab-button').forEach(btn=>{btn.addEventListener('click',()=>setActiveTab(btn.dataset.tab))})
-document.addEventListener('keydown',(e)=>{const focused=document.activeElement; if(!focused||!focused.classList.contains('tab-button')) return; const tabs=Array.from(document.querySelectorAll('.tab-button')); const idx=tabs.indexOf(focused); if(e.key==='ArrowRight') tabs[(idx+1)%tabs.length].focus(); if(e.key==='ArrowLeft') tabs[(idx-1+tabs.length)%tabs.length].focus(); if(e.key==='Home') tabs[0].focus(); if(e.key==='End') tabs[tabs.length-1].focus();})
-document.addEventListener('keydown',(e)=>{if(!currentlyPlaying) return;switch(e.code){case 'Space':e.preventDefault();const btn=document.querySelector(`#card-${currentlyPlaying.id} .play-button`);if(btn) btn.click();break;case 'ArrowUp':e.preventDefault();currentVolume=Math.min(1,currentVolume+0.1);adjustVolume(currentlyPlaying.id,currentVolume);break;case 'ArrowDown':e.preventDefault();currentVolume=Math.max(0,currentVolume-0.1);adjustVolume(currentlyPlaying.id,currentVolume);break;}})
-function applySearch(query){query=(query||'').toLowerCase().trim();const activeTabBtn=document.querySelector('.tab-button.active');const activeTab=activeTabBtn?activeTabBtn.dataset.tab:'songs';if(activeTab==='songs'){document.querySelectorAll('.song-card').forEach(card=>{const title=(card.querySelector('.song-title')?.textContent||'').toLowerCase();card.style.display = title.includes(query) ? '' : 'none';});}else{document.querySelectorAll('.suggest-item').forEach(item=>{const title=(item.querySelector('.suggest-title')?.textContent||'').toLowerCase();item.style.display = title.includes(query) ? '' : 'none';});}}
-document.getElementById('search-bar').addEventListener('input',(e)=>applySearch(e.target.value))
-document.getElementById('desc-toggle').addEventListener('click',()=>{const desc=document.getElementById('featured-desc');if(!desc) return; if(desc.style.maxHeight && desc.style.maxHeight!=='120px'){desc.style.maxHeight='120px';document.getElementById('desc-toggle').textContent='Arată mai mult'}else{desc.style.maxHeight='1000px';document.getElementById('desc-toggle').textContent='Arată mai puțin'}playClick()})
-document.getElementById('subscribe-btn').addEventListener('click',()=>{const b=document.getElementById('subscribe-btn');b.textContent = b.textContent==='Abonează-te' ? 'Abonat' : 'Abonează-te';b.style.background = b.textContent==='Abonat' ? 'rgba(255,255,255,0.06)' : '';playClick()})
-document.addEventListener('DOMContentLoaded',()=>{const musicList=document.getElementById('music-list');const suggestions=document.getElementById('suggestions');if(musicList) musicList.innerHTML = songs.map(createSongCard).join('');if(suggestions) suggestions.innerHTML = youtubeVideos.map(createSuggestItem).join('');if(youtubeVideos.length){const first = youtubeVideos[0];const iframe=document.getElementById('featured-video');if(iframe) iframe.src = `https://www.youtube.com/embed/${first.embedId}?rel=0&controls=1&modestbranding=1`;document.getElementById('featured-title').textContent = first.title;document.getElementById('featured-desc').textContent = first.desc||'';document.getElementById('featured-views').textContent = first.views;document.getElementById('featured-date').textContent = first.date;}document.querySelectorAll('.suggest-item').forEach(item=>{item.addEventListener('keydown',(e)=>{if(e.key==='Enter' || e.key===' '){item.click();e.preventDefault();}})});['click','keydown','touchstart'].forEach(ev=>{window.addEventListener(ev,function firstTouch(){playIntroOnce();['click','keydown','touchstart'].forEach(k=>window.removeEventListener(k, firstTouch));},{once:true,passive:true})});});
-</script>
+const COVER = 'Euyt.jpg';
 
-<script src="https://www.youtube.com/iframe_api"></script>
-<script>
-let ytPlayer;
-let currentVideoIndex = 0;
-function onYouTubeIframeAPIReady(){
-  ytPlayer = new YT.Player('featured-video',{events:{'onStateChange': onPlayerStateChange}});
-}
-const origSet = setFeaturedVideo;
-setFeaturedVideo = function(e,t,d,v,da){
-  currentVideoIndex = youtubeVideos.findIndex(x=>x.embedId===e);
-  origSet(e,t,d,v,da);
+const videos = [
+  { title:'Nu mai te caut', id:'0-I9quMmBF8', views:'9 vizionări', desc:'Povestea durerii care nu se vindecă.' },
+  { title:'Nu mai pot', id:'MgFINrDO7K0', views:'9 vizionări', desc:'Povestea durerii care nu se vindecă.' },
+  { title:'Suferința | Povestea durerii care nu se vindecă', id:'szbPw6Da3oM', views:'237 vizionări', desc:'O melodie despre rănile care nu se văd, dar dor cel mai tare... #suferinta #muzica #romania' },
+  { title:'Demonii rând', id:'Dk2byULdVMk', views:'26 vizionări', desc:'Videoclip nou – Demonii rând' },
+  { title:'Antidot (visual)', id:'qfzWXK9NQ0c', views:'199 vizionări', desc:'Clip oficial – Antidot (visual)' },
+  { title:'Din Mii (visual)', id:'o8tgRX2xSZs', views:'233 vizionări', desc:'Acustic session – Din Mii (visual)' },
+  { title:'Iubire cu otravă (visual)', id:'iAPKTCGDvbo', views:'866 vizionări', desc:'Videoclip – Iubire cu otravă (visual)' },
+  { title:'Iadul Tău', id:'bzCbWfUifwc', views:'68 vizionări', desc:'Videoclip – Iadul Tău' },
+  { title:'Baby, tu ești toxică (visual)', id:'v16JuylUbxw', views:'609 vizionări', desc:'Clip oficial – Baby, tu ești toxică (visual)' },
+  { title:'Toxic love (visual)', id:'PeJf27TeoGY', views:'102 vizionări', desc:'Clip – Toxic love (visual)' },
+  { title:'Ce s-a întâmplat cu noi (visual)', id:'cBZ0vtGBs8g', views:'61 vizionări', desc:'Videoclip – Ce s-a întâmplat cu noi (visual)' },
+  { title:'Împărăția Gheții (visual)', id:'csWXCLusRkI', views:'63 vizionări', desc:'Videoclip oficial – Împărăția Gheții (visual)' },
+  { title:'Iubirea Toxică', id:'mzgZI19Oj_A', views:'73 vizionări', desc:'Hit-ul nostru – Iubirea Toxică' }
+];
+
+/* ============ UTILS ============ */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => { if(!isFinite(t)) return '0:00'; return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'); };
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
-function onPlayerStateChange(event){
-  if(event.data === YT.PlayerState.ENDED){
-    hideNextButton();
-    currentVideoIndex++;
-    if(currentVideoIndex < youtubeVideos.length){
-      const next = youtubeVideos[currentVideoIndex];
-      origSet(next.embedId,next.title,next.desc,next.views,next.date);
-    }
+let toastTimer;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200); }
+const ICON_PLAY  = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+const ICON_HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.200 1 4 2.200h4C14.800 6 16 5 18 5c3.300 0 5.100 3.400 3.600 6.800C19.500 16.400 12 21 12 21z"/></svg>';
+const ICON_DL    = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.200l3.300-3.300 1.400 1.400L12 16l-5.700-5.700 1.400-1.400L11 12.200V3zM5 19h14v2H5z"/></svg>';
+
+/* ============ STATE ============ */
+const audio = new Audio();
+audio.preload = 'none';
+let current = -1;
+let shuffle = store.get('adamm_shuffle', false);
+let favs = store.get('adamm_favorites', []);
+let favOnly = false;
+let query = '';
+let volume = store.get('adamm_volume', 1);
+audio.volume = volume;
+
+/* ============ PIESE ============ */
+function cardHTML(s, i){
+  const hue = (i * 47) % 360;
+  const fav = favs.includes(s.id);
+  const file = s.title.replace(/[^a-z0-9\-\._\s]/gi,'_') + '.mp3';
+  return `<article class="card" data-i="${i}" id="card-${s.id}" style="--h:${hue}">
+    <button class="cover" data-act="play" aria-label="Redă ${esc(s.title)}">
+      <img src="${COVER}" alt="" loading="lazy" decoding="async">
+      <span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="play-fab">${ICON_PLAY}</span>
+    </button>
+    <div class="card-body">
+      <div class="card-title" title="${esc(s.title)}">${esc(s.title)}</div>
+      <div class="card-actions">
+        <button class="icon-btn fav ${fav?'on':''}" data-act="fav" aria-label="Favorite" aria-pressed="${fav}">${ICON_HEART}</button>
+        <a class="icon-btn" href="${encodeURI(s.audio)}" download="${esc(file)}" aria-label="Descarcă ${esc(s.title)}" title="Descarcă">${ICON_DL}</a>
+      </div>
+    </div>
+  </article>`;
+}
+function renderSongs(){
+  const q = query.trim().toLowerCase();
+  const html = songs.map((s,i)=>({s,i}))
+    .filter(({s}) => (!favOnly || favs.includes(s.id)) && s.title.toLowerCase().includes(q))
+    .map(({s,i}) => cardHTML(s,i));
+  $('#grid').innerHTML = html.length ? html.join('') : '<div class="empty">Nicio piesă găsită.</div>';
+  $('#count').textContent = `${html.length} ${html.length===1?'piesă':'piese'}`;
+  syncCards();
+}
+function syncCards(){
+  $$('.card').forEach(c=>{
+    const on = +c.dataset.i === current;
+    c.classList.toggle('active', on);
+    c.classList.toggle('playing', on && !audio.paused);
+  });
+}
+
+function loadSong(i){
+  if(i<0 || i>=songs.length) return;
+  pauseVideo();
+  current = i;
+  const s = songs[i];
+  audio.src = encodeURI(s.audio);
+  audio.play().catch(()=>{ toast('Nu pot reda piesa. Încearcă din nou.'); });
+  $('#p-title').textContent = s.title;
+  $('#player').classList.add('show');
+  document.body.classList.add('has-player');
+  document.title = `${s.title} · AdamMM`;
+  if('mediaSession' in navigator){
+    navigator.mediaSession.metadata = new MediaMetadata({ title:s.title, artist:'AdamMM', artwork:[{src:COVER}] });
   }
-  if(event.data === YT.PlayerState.PLAYING){
-    const check = setInterval(()=>{
-      if(event.data!==YT.PlayerState.PLAYING) return clearInterval(check);
-      const rem = ytPlayer.getDuration()-ytPlayer.getCurrentTime();
-      if(rem<10) showNextButton(); else hideNextButton();
-    },1000);
+  syncCards();
+}
+function togglePlay(){
+  if(current < 0){ loadSong(shuffle ? Math.floor(Math.random()*songs.length) : 0); return; }
+  if(audio.paused){ pauseVideo(); audio.play().catch(()=>{}); } else audio.pause();
+}
+function nextSong(){
+  if(current < 0) return loadSong(0);
+  if(shuffle && songs.length>1){
+    let n; do{ n = Math.floor(Math.random()*songs.length); }while(n===current);
+    return loadSong(n);
   }
+  loadSong((current+1) % songs.length);
 }
-function showNextButton(){
-  const b=document.getElementById('next-overlay');
-  if(b){b.style.opacity=1;b.style.transform='translateY(0)';}
+function prevSong(){
+  if(audio.currentTime > 3) { audio.currentTime = 0; return; }
+  loadSong((current-1+songs.length) % songs.length);
 }
-function hideNextButton(){
-  const b=document.getElementById('next-overlay');
-  if(b){b.style.opacity=0;b.style.transform='translateY(18px)';}
+function setShuffle(v){
+  shuffle = v; store.set('adamm_shuffle', v);
+  $('#p-shuffle').classList.toggle('on', v);
 }
-document.addEventListener('DOMContentLoaded',()=>{
-  const b=document.getElementById('next-overlay');
-  if(b) b.onclick=()=>{
-    hideNextButton();
-    currentVideoIndex++;
-    if(currentVideoIndex < youtubeVideos.length){
-      const next = youtubeVideos[currentVideoIndex];
-      origSet(next.embedId,next.title,next.desc,next.views,next.date);
-    }
-  };
+
+audio.addEventListener('play', ()=>{ $('#p-play').innerHTML = ICON_PAUSE; syncCards(); });
+audio.addEventListener('pause', ()=>{ $('#p-play').innerHTML = ICON_PLAY; syncCards(); });
+audio.addEventListener('ended', nextSong);
+audio.addEventListener('error', ()=>{ if(current>=0) toast('Fișierul audio nu a putut fi încărcat.'); });
+audio.addEventListener('loadedmetadata', ()=>{ $('#p-dur').textContent = fmt(audio.duration); });
+audio.addEventListener('timeupdate', ()=>{
+  const p = audio.duration ? audio.currentTime/audio.duration : 0;
+  const seek = $('#seek');
+  if(!seeking){ seek.value = p*1000; seek.style.setProperty('--v', (p*100)+'%'); }
+  $('#p-cur').textContent = fmt(audio.currentTime);
+  $('#mini-fill').style.width = (p*100)+'%';
 });
-</script>
+let seeking = false;
+const seekEl = $('#seek');
+seekEl.addEventListener('input', ()=>{
+  seeking = true;
+  seekEl.style.setProperty('--v', (seekEl.value/10)+'%');
+  $('#p-cur').textContent = fmt((seekEl.value/1000)*(audio.duration||0));
+});
+seekEl.addEventListener('change', ()=>{
+  if(audio.duration) audio.currentTime = (seekEl.value/1000)*audio.duration;
+  seeking = false;
+});
+const volEl = $('#vol');
+volEl.value = volume; volEl.style.setProperty('--v', (volume*100)+'%');
+volEl.addEventListener('input', ()=>{
+  volume = +volEl.value; audio.volume = volume; store.set('adamm_volume', volume);
+  volEl.style.setProperty('--v', (volume*100)+'%');
+});
 
+if('mediaSession' in navigator){
+  const ms = navigator.mediaSession;
+  ms.setActionHandler('play', ()=>togglePlay());
+  ms.setActionHandler('pause', ()=>audio.pause());
+  ms.setActionHandler('nexttrack', nextSong);
+  ms.setActionHandler('previoustrack', prevSong);
+}
 
-<script>
-document.addEventListener('DOMContentLoaded',()=>{
-  const nextBtn=document.getElementById('next-btn');
-  if(nextBtn){
-    nextBtn.addEventListener('click',()=>{
-      currentVideoIndex++;
-      if(currentVideoIndex < youtubeVideos.length){
-        const next = youtubeVideos[currentVideoIndex];
-        origSet(next.embedId,next.title,next.desc,next.views,next.date);
+/* ============ EVENIMENTE UI ============ */
+$('#grid').addEventListener('click', e=>{
+  const card = e.target.closest('.card'); if(!card) return;
+  const i = +card.dataset.i;
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  if(act === 'play'){
+    if(i === current) togglePlay(); else loadSong(i);
+  } else if(act === 'fav'){
+    const id = songs[i].id;
+    favs = favs.includes(id) ? favs.filter(x=>x!==id) : [...favs, id];
+    store.set('adamm_favorites', favs);
+    if(favOnly) renderSongs();
+    else{
+      const b = e.target.closest('.fav'); b.classList.toggle('on', favs.includes(id)); b.setAttribute('aria-pressed', favs.includes(id));
+    }
+  }
+});
+$('#p-play').addEventListener('click', togglePlay);
+$('#p-next').addEventListener('click', nextSong);
+$('#p-prev').addEventListener('click', prevSong);
+$('#p-shuffle').addEventListener('click', ()=>setShuffle(!shuffle));
+$('#play-all').addEventListener('click', ()=>{ setShuffle(false); loadSong(0); });
+$('#shuffle-all').addEventListener('click', ()=>{ setShuffle(true); loadSong(Math.floor(Math.random()*songs.length)); });
+$('#fav-filter').addEventListener('click', e=>{ favOnly = !favOnly; e.currentTarget.classList.toggle('active', favOnly); renderSongs(); });
+$('#clear-filter').addEventListener('click', ()=>{
+  favOnly = false; query = ''; $('#search').value = '';
+  $('#fav-filter').classList.remove('active'); renderSongs(); renderVideos();
+});
+
+/* Tab-uri + căutare */
+let activeTab = 'songs';
+function setTab(name){
+  activeTab = name;
+  $$('.tab').forEach(t=>{ const on = t.dataset.tab===name; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
+  $('#panel-songs').hidden = name!=='songs';
+  $('#panel-videos').hidden = name!=='videos';
+  const s = $('#search'); s.value=''; query=''; s.placeholder = name==='videos' ? 'Caută videoclipuri...' : 'Caută piese...';
+  renderSongs(); renderVideos();
+  if(name==='videos') initVideos();
+}
+$$('.tab').forEach(t=>t.addEventListener('click', ()=>setTab(t.dataset.tab)));
+$('#search').addEventListener('input', e=>{ query = e.target.value; activeTab==='songs' ? renderSongs() : renderVideos(); });
+
+/* Scurtături tastatură */
+document.addEventListener('keydown', e=>{
+  const tag = (e.target.tagName||'').toLowerCase();
+  if(['input','textarea','select'].includes(tag) && e.target.type!=='range') return;
+  if(e.target.closest && e.target.closest('button,a') && e.code==='Space') return;
+  if(current < 0) return;
+  if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
+  else if(e.code==='ArrowRight' && e.shiftKey){ nextSong(); }
+  else if(e.code==='ArrowLeft' && e.shiftKey){ prevSong(); }
+  else if(e.code==='ArrowUp' && e.shiftKey){ e.preventDefault(); volEl.value=Math.min(1,volume+.1); volEl.dispatchEvent(new Event('input')); }
+  else if(e.code==='ArrowDown' && e.shiftKey){ e.preventDefault(); volEl.value=Math.max(0,volume-.1); volEl.dispatchEvent(new Event('input')); }
+});
+
+/* ============ VIDEOCLIPURI ============ */
+let ytPlayer = null, ytReady = false, ytLoading = false, videoIndex = 0, pendingId = null;
+function renderVideos(){
+  const q = query.trim().toLowerCase();
+  const items = videos.map((v,i)=>({v,i})).filter(({v})=>v.title.toLowerCase().includes(q));
+  $('#video-list').innerHTML = items.length ? items.map(({v,i})=>`
+    <button class="vitem ${i===videoIndex?'active':''}" data-v="${i}">
+      <span class="vthumb"><img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy"></span>
+      <span class="vinfo"><span class="vtitle">${esc(v.title)}</span><span class="vmeta">${esc(v.views)}</span></span>
+    </button>`).join('') : '<div class="empty">Niciun videoclip găsit.</div>';
+}
+function showVideoInfo(){
+  const v = videos[videoIndex];
+  $('#v-title').textContent = v.title;
+  $('#v-meta').textContent = v.views;
+  $('#v-desc').textContent = v.desc || '';
+  $('#v-yt').href = `https://www.youtube.com/watch?v=${v.id}`;
+  $$('.vitem').forEach(b=>b.classList.toggle('active', +b.dataset.v===videoIndex));
+}
+function selectVideo(i, autoplay=true){
+  if(i<0 || i>=videos.length) return;
+  videoIndex = i;
+  showVideoInfo();
+  if(autoplay) audio.pause();
+  const id = videos[i].id;
+  if(ytReady && ytPlayer){
+    autoplay ? ytPlayer.loadVideoById(id) : ytPlayer.cueVideoById(id);
+  } else pendingId = {id, autoplay};
+}
+function pauseVideo(){ try{ if(ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); }catch(e){} }
+function initVideos(){
+  showVideoInfo();
+  if(ytPlayer || ytLoading) return;
+  ytLoading = true;
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(tag);
+}
+window.onYouTubeIframeAPIReady = function(){
+  ytPlayer = new YT.Player('yt-player', {
+    videoId: videos[videoIndex].id,
+    playerVars:{ rel:0, modestbranding:1, playsinline:1 },
+    events:{
+      onReady(){
+        ytReady = true;
+        if(pendingId){ pendingId.autoplay ? ytPlayer.loadVideoById(pendingId.id) : ytPlayer.cueVideoById(pendingId.id); pendingId = null; }
+      },
+      onStateChange(e){
+        if(e.data === YT.PlayerState.PLAYING) audio.pause();
+        if(e.data === YT.PlayerState.ENDED && videoIndex < videos.length-1) selectVideo(videoIndex+1);
       }
-    });
-  }
+    }
+  });
+};
+$('#video-list').addEventListener('click', e=>{ const b = e.target.closest('.vitem'); if(b) selectVideo(+b.dataset.v); });
+$('#v-next').addEventListener('click', ()=>selectVideo((videoIndex+1) % videos.length));
+$('#v-share').addEventListener('click', async ()=>{
+  const v = videos[videoIndex], url = `https://www.youtube.com/watch?v=${v.id}`;
+  try{
+    if(navigator.share){ await navigator.share({ title:v.title, url }); }
+    else { await navigator.clipboard.writeText(url); toast('Link copiat'); }
+  }catch(err){ /* anulat */ }
 });
+
+/* ============ INIT ============ */
+$('#stat-songs').textContent = songs.length;
+$('#stat-videos').textContent = videos.length;
+setShuffle(shuffle);
+renderSongs();
+renderVideos();
 </script>
-
-
-<script>
-window.shuffleMode=JSON.parse(localStorage.getItem('adamm_shuffle')||'false');let favoriteSongs=JSON.parse(localStorage.getItem('adamm_favorites')||'[]'),showFavoritesOnly=false;
-function saveSmartState(){localStorage.setItem('adamm_shuffle',JSON.stringify(window.shuffleMode));localStorage.setItem('adamm_favorites',JSON.stringify(favoriteSongs))}
-function syncFavoriteButtons(){document.querySelectorAll('.song-card').forEach(card=>{const id=card.id.replace('card-',''),btn=card.querySelector('.favorite-button');if(!btn)return;const a=favoriteSongs.includes(id);btn.classList.toggle('active',a);btn.textContent=a?'♥':'♡';btn.title=a?'Elimină din favorite':'Adaugă la favorite'})}
-function updateResultCount(){const c=[...document.querySelectorAll('.song-card')],v=c.filter(x=>x.style.display!=='none').length,n=document.getElementById('result-count');if(n)n.textContent=`${v} piesă${v===1?'':'e'} afișate`}
-function renderFavoriteFilter(){document.querySelectorAll('.song-card').forEach(card=>{const id=card.id.replace('card-','');card.style.display=(!showFavoritesOnly||favoriteSongs.includes(id))?'':'none'});updateResultCount()}
-function syncSmartButtons(){document.getElementById('shuffle-btn')?.classList.toggle('active',window.shuffleMode);document.getElementById('favorites-filter')?.classList.toggle('active',showFavoritesOnly)}
-function updateNowPlaying(audio){const song=songs.find(s=>s.id===audio?.id),bar=document.getElementById('now-playing-bar');if(!song||!bar)return;document.getElementById('now-playing-art').src=song.image;document.getElementById('np-title').textContent=song.title;bar.classList.add('show');bar.classList.toggle('playing',!audio.paused);document.getElementById('np-play').textContent=audio.paused?'▶':'Ⅱ'}
-function updateNPProgress(){if(!currentlyPlaying)return;const a=currentlyPlaying,f=document.getElementById('np-progress-fill'),t=document.getElementById('np-time'),pct=a.duration?(a.currentTime/a.duration)*100:0;if(f)f.style.width=`${pct}%`;if(t)t.textContent=`${formatTime(a.currentTime)} / ${formatTime(a.duration)}`}
-function bindSmartEvents(){
- document.querySelectorAll('.favorite-button').forEach(btn=>{if(btn.dataset.bound)return;btn.dataset.bound='1';btn.addEventListener('click',e=>{e.stopPropagation();const card=btn.closest('.song-card'),id=card?.id.replace('card-','');if(!id)return;favoriteSongs=favoriteSongs.includes(id)?favoriteSongs.filter(x=>x!==id):[...favoriteSongs,id];saveSmartState();syncFavoriteButtons();renderFavoriteFilter();playClick()})});
- const fav=document.getElementById('favorites-filter');if(fav&&!fav.dataset.bound){fav.dataset.bound='1';fav.addEventListener('click',()=>{showFavoritesOnly=!showFavoritesOnly;syncSmartButtons();renderFavoriteFilter()})}
- const sh=document.getElementById('shuffle-btn');if(sh&&!sh.dataset.bound){sh.dataset.bound='1';sh.addEventListener('click',()=>{window.shuffleMode=!window.shuffleMode;saveSmartState();syncSmartButtons();playClick()})}
- const cl=document.getElementById('clear-filter');if(cl&&!cl.dataset.bound){cl.dataset.bound='1';cl.addEventListener('click',()=>{showFavoritesOnly=false;document.getElementById('search-bar').value='';applySearch('');syncSmartButtons();renderFavoriteFilter()})}
- const np=document.getElementById('np-play');if(np&&!np.dataset.bound){np.dataset.bound='1';np.addEventListener('click',()=>{if(currentlyPlaying)playAudio(currentlyPlaying.id,`image${currentlyPlaying.id.replace('audio','')}`)})}
- document.querySelectorAll('audio').forEach(a=>{if(a.dataset.npbound)return;a.dataset.npbound='1';a.addEventListener('timeupdate',updateNPProgress);a.addEventListener('play',()=>updateNowPlaying(a));a.addEventListener('pause',()=>updateNowPlaying(a))})}
-const oldPlayAudio2=window.playAudio;window.playAudio=function(id,img){oldPlayAudio2(id,img);setTimeout(()=>updateNowPlaying(document.getElementById(id)),40)};
-document.addEventListener('DOMContentLoaded',()=>{const list=document.getElementById('music-list');if(list){const ob=new MutationObserver(()=>{syncFavoriteButtons();bindSmartEvents();renderFavoriteFilter();ob.disconnect()});ob.observe(list,{childList:true,subtree:true})}setTimeout(()=>{syncFavoriteButtons();syncSmartButtons();bindSmartEvents();updateResultCount()},120)});
-</script>
-
 </body>
 </html>
