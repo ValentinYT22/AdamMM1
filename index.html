@@ -326,5 +326,538 @@ input[type=range]:hover::-moz-range-thumb,input[type=range]:focus-visible::-moz-
   <div class="p-center">
     <div class="p-controls">
       <button class="icon-btn shuffle" id="p-shuffle" aria-label="Shuffle" title="Shuffle"><svg viewBox="0 0 24 24"><path d="M17 3h4v4l-1.5-1.5L15.4 9.6 14 8.2l4.1-4.1L17 3zM3 7h3.600c1.300 0 2.500.6 3.300 1.600l1.100 1.400-1.200 1.600L8.900 10.400A1 1 0 0 0 8.100 10H3V7zm12.400 5.800L14 14.200l4.100 4.100L17 19.400V21h4v-4l-1.500 1.500-4.100-4.100-.9-1.600zM3 17v-2h5.100c.3 0 .6-.1.8-.4L15 7.600A4.400 4.400 0 0 1 18.400 6H21v2h-2.600c-.6 0-1.200.3-1.600.8l-6.100 7a3.300 3.300 0 0 1-2.500 1.200H3z"/></svg></button>
-      <button class="icon-btn skip-prev" id="p-prev" aria-label="Piesa anterioară"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.500 6 8.500 6V6z"/></svg></button>
-      <button class="p-play" id="p-play" aria-label="Play / Pauză"><svg viewBo 
+      <button class="icon-btn skip-prev" id="p-prev" aria-label="Piesa anterioară"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.500 6 8.500 6V6z"/></svg></button><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="icon-btn" id="p-next" aria-label="Piesa următoare"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.500-6L6 6z"/></svg></button>
+    </div>
+    <div class="p-seek">
+      <span id="p-cur">0:00</span>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Poziție în piesă">
+      <span id="p-dur">0:00</span>
+    </div>
+  </div>
+  <div class="p-right">
+    <div class="vol-wrap" style="display:flex;align-items:center;gap:8px">
+      <svg viewBox="0 0 24 24" style="font-size:18px;color:var(--muted)"><path d="M3 9v6h4l5 5V4L7 9H3zm13.500 3A4.500 4.500 0 0 0 14 8v8a4.500 4.500 0 0 0 2.500-4z"/></svg>
+      <input type="range" id="vol" min="0" max="1" step="0.01" value="1" aria-label="Volum">
+    </div>
+  </div>
+  <div class="mini-progress"><i id="mini-fill"></i></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ============ DATE ============ */
+const songs = [
+  { id:'audio1',  title:'Germanusu', audio:'Germanusu.mp3' },
+  { id:'audio2',  title:'Fara reguli', audio:'Fara reguli.mp3' },
+  { id:'audio3',  title:'CulorideGri', audio:'CulorideGri.mp3' },
+  { id:'audio4',  title:'Dincolo de Linia Fină', audio:'Dincolo de Linia Fină.mp3' },
+  { id:'audio5',  title:'Ecouri din Tăcere', audio:'Ecouri din Tăcere oficial.mp3' },
+  { id:'audio6',  title:'Azi, nu mâine', audio:'Azi, nu mâine.mp3' },
+  { id:'audio7',  title:'Eu', audio:'Eu.mp3' },
+  { id:'audio8',  title:'Pe Marginea Haosului', audio:'Pe Marginea Haosului.mp3' },
+  { id:'audio9',  title:'Fara Harta', audio:'Fara Harta.mp3' },
+  { id:'audio10', title:'Schimbare de perspectivă', audio:'Schimbare de perspectivă v1.mp3' },
+  { id:'audio11', title:'Stele Pe Cer', audio:'Stele Pe Cer 2000.mp3' },
+  { id:'audio12', title:'Vise de Cristal', audio:'Vise de Cristal.mp3' },
+  { id:'audio13', title:'Sub Stelele Noastre', audio:'Sub Stelele Noastre 2000.mp3' },
+  { id:'audio14', title:'Umdre si lumina', audio:'Umdre si lumina v3.mp3' },
+  { id:'audio15', title:'Sotto lo Stesso Cielo', audio:'Sotto lo Stesso Cielo.mp3' },
+  { id:'audio16', title:'Adevăr pe mute', audio:'Adevăr pe mute.mp3' },
+  { id:'audio17', title:'Alegeri și Risc', audio:'Alegeri și Risc.mp3' },
+  { id:'audio18', title:'E O Stea', audio:'E O Stea.mp3' },
+  { id:'audio19', title:'Inima Pustie', audio:'Inima Pustie.mp3' },
+  { id:'audio20', title:'Steaua Mea', audio:'Steaua Mea.mp3' },
+  { id:'audio21', title:'Stele pe cer2', audio:'Stele pe cer.mp3' },
+  { id:'audio22', title:'Suflet dezarmat', audio:'Suflet dezarmat.mp3' },
+  { id:'audio23', title:'Real în 4K', audio:'Real în 4K.mp3' },
+  { id:'audio24', title:'Pe cont propriu', audio:'Pe cont propriu v2.mp3' },
+  { id:'audio25', title:'Nedrept', audio:'Nedrept.mp3' },
+  { id:'audio26', title:'Multe', audio:'Multe.mp3' },
+  { id:'audio27', title:'Internet', audio:'IDK.mp3' },
+  { id:'audio28', title:'Contra curentului', audio:'Contra curentului.mp3' },
+  { id:'audio29', title:'Contraste', audio:'Contraste.mp3' },
+  { id:'audio30', title:'Iubire sau doar chin', audio:'Iubire sau doar chin.mp3' },
+  { id:'audio31', title:'Simt vibe-ul rau', audio:'Simt vibe-ul rau.mp3' },
+  { id:'audio32', title:'Mișcă talia', audio:'Mișcă talia.mp3' },
+  { id:'audio33', title:'Între oglinzi', audio:'Între oglinzi.mp3' },
+  { id:'audio34', title:'Valentin', audio:'Valentin.mp3' },
+  { id:'audio35', title:'Iubirea mea', audio:'Iubirea mea.mp3' },
+  { id:'audio36', title:'Eu Contra Lumii', audio:'Eu Contra Lumii oficial.mp3' },
+  { id:'audio37', title:'Mai Mult', audio:'Mai Mult.mp3' },
+  { id:'audio38', title:'Dragoste pentru Valentin', audio:'Dragoste pentru Valentin.mp3' },
+  { id:'audio39', title:'Dragostea ca Otravă', audio:'Dragostea ca Otravă.mp3' },
+  { id:'audio40', title:'Dualitate', audio:'Dualitate.mp3' },
+  { id:'audio41', title:'Iluzii Sparte', audio:'Iluzii Sparte.mp3' },
+  { id:'audio42', title:'În Oglindă', audio:'In oglindaF.mp3' },
+  { id:'audio43', title:'Pe buze tu', audio:'Pe buze tu.mp3' },
+  { id:'audio44', title:'Spuneai ca ma iubesti', audio:'Osky2.mp3' },
+  { id:'audio45', title:'doar noi doi', audio:'Te-am găsit când lumea părea.mp3' },
+  { id:'audio46', title:'Ți-ai bătut joc de un înger', audio:'Ți-ai bătut joc de un înger.mp3' },
+  { id:'audio47', title:'Sterge naiba lacrima', audio:'sterge naiba lacrima4.mp3' },
+  { id:'audio48', title:'Blestem pentru o mincinoasă', audio:'Blestem pentru o mincinoasă.mp3' }
+];
+const COVER = 'Euyt.jpg';
+
+const videos = [
+  { title:'Nu mai te caut', id:'0-I9quMmBF8', views:'9 vizionări', desc:'Povestea durerii care nu se vindecă.' },
+  { title:'Nu mai pot', id:'MgFINrDO7K0', views:'9 vizionări', desc:'Povestea durerii care nu se vindecă.' },
+  { title:'Suferința | Povestea durerii care nu se vindecă', id:'szbPw6Da3oM', views:'237 vizionări', desc:'O melodie despre rănile care nu se văd, dar dor cel mai tare... #suferinta #muzica #romania' },
+  { title:'Demonii rând', id:'Dk2byULdVMk', views:'26 vizionări', desc:'Videoclip nou – Demonii rând' },
+  { title:'Antidot (visual)', id:'qfzWXK9NQ0c', views:'199 vizionări', desc:'Clip oficial – Antidot (visual)' },
+  { title:'Din Mii (visual)', id:'o8tgRX2xSZs', views:'233 vizionări', desc:'Acustic session – Din Mii (visual)' },
+  { title:'Iubire cu otravă (visual)', id:'iAPKTCGDvbo', views:'866 vizionări', desc:'Videoclip – Iubire cu otravă (visual)' },
+  { title:'Iadul Tău', id:'bzCbWfUifwc', views:'68 vizionări', desc:'Videoclip – Iadul Tău' },
+  { title:'Baby, tu ești toxică (visual)', id:'v16JuylUbxw', views:'609 vizionări', desc:'Clip oficial – Baby, tu ești toxică (visual)' },
+  { title:'Toxic love (visual)', id:'PeJf27TeoGY', views:'102 vizionări', desc:'Clip – Toxic love (visual)' },
+  { title:'Ce s-a întâmplat cu noi (visual)', id:'cBZ0vtGBs8g', views:'61 vizionări', desc:'Videoclip – Ce s-a întâmplat cu noi (visual)' },
+  { title:'Împărăția Gheții (visual)', id:'csWXCLusRkI', views:'63 vizionări', desc:'Videoclip oficial – Împărăția Gheții (visual)' },
+  { title:'Iubirea Toxică', id:'mzgZI19Oj_A', views:'73 vizionări', desc:'Hit-ul nostru – Iubirea Toxică' }
+];
+
+/* ============ UTILS ============ */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => { if(!isFinite(t)) return '0:00'; return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'); };
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let toastTimer;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200); }
+const ICON_PLAY  = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+const ICON_HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.200 1 4 2.200h4C14.800 6 16 5 18 5c3.300 0 5.100 3.400 3.600 6.800C19.500 16.400 12 21 12 21z"/></svg>';
+const ICON_DL    = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.200l3.300-3.300 1.400 1.400L12 16l-5.700-5.700 1.400-1.400L11 12.200V3zM5 19h14v2H5z"/></svg>';
+
+/* ============ STATE ============ */
+const audio = new Audio();
+audio.preload = 'none';
+let current = -1;
+let shuffle = store.get('adamm_shuffle', false);
+let favs = store.get('adamm_favorites', []);
+let favOnly = false;
+let query = '';
+let volume = store.get('adamm_volume', 1);
+audio.volume = volume;
+
+/* ============ PIESE ============ */
+function cardHTML(s, i){
+  const hue = (i * 47) % 360;
+  const fav = favs.includes(s.id);
+  const file = s.title.replace(/[^a-z0-9\-\._\s]/gi,'_') + '.mp3';
+  return `<article class="card" data-i="${i}" id="card-${s.id}" style="--h:${hue}">
+    <button class="cover" data-act="play" aria-label="Redă ${esc(s.title)}">
+      <img src="${COVER}" alt="" loading="lazy" decoding="async">
+      <span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="play-fab">${ICON_PLAY}</span>
+    </button>
+    <div class="card-body">
+      <div class="card-title" title="${esc(s.title)}">${esc(s.title)}</div>
+      <div class="card-actions">
+        <button class="icon-btn fav ${fav?'on':''}" data-act="fav" aria-label="Favorite" aria-pressed="${fav}">${ICON_HEART}</button>
+        <a class="icon-btn" href="${encodeURI(s.audio)}" download="${esc(file)}" aria-label="Descarcă ${esc(s.title)}" title="Descarcă">${ICON_DL}</a>
+      </div>
+    </div>
+  </article>`;
+}
+function renderSongs(){
+  const q = query.trim().toLowerCase();
+  const html = songs.map((s,i)=>({s,i}))
+    .filter(({s}) => (!favOnly || favs.includes(s.id)) && s.title.toLowerCase().includes(q))
+    .map(({s,i}) => cardHTML(s,i));
+  $('#grid').innerHTML = html.length ? html.join('') : '<div class="empty">Nicio piesă găsită.</div>';
+  $('#count').textContent = `${html.length} ${html.length===1?'piesă':'piese'}`;
+  syncCards();
+}
+function syncCards(){
+  $$('.card').forEach(c=>{
+    const on = +c.dataset.i === current;
+    c.classList.toggle('active', on);
+    c.classList.toggle('playing', on && !audio.paused);
+  });
+}
+
+function loadSong(i){
+  if(i<0 || i>=songs.length) return;
+  pauseVideo();
+  current = i;
+  const s = songs[i];
+  srcList = audioSources(s.audio); srcTry = 0;
+  audio.src = srcList[0];
+      <button class="p-play" id="p-play" aria-label="Play / Pauză"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="icon-btn" id="p-next" aria-label="Piesa următoare"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.500-6L6 6z"/></svg></button>
+    </div>
+    <div class="p-seek">
+      <span id="p-cur">0:00</span>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Poziție în piesă">
+      <span id="p-dur">0:00</span>
+    </div>
+  </div>
+  <div class="p-right">
+    <div class="vol-wrap" style="display:flex;align-items:center;gap:8px">
+      <svg viewBox="0 0 24 24" style="font-size:18px;color:var(--muted)"><path d="M3 9v6h4l5 5V4L7 9H3zm13.500 3A4.500 4.500 0 0 0 14 8v8a4.500 4.500 0 0 0 2.500-4z"/></svg>
+      <input type="range" id="vol" min="0" max="1" step="0.01" value="1" aria-label="Volum">
+    </div>
+  </div>
+  <div class="mini-progress"><i id="mini-fill"></i></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ============ DATE ============ */
+const songs = [
+  { id:'audio1',  title:'Germanusu', audio:'Germanusu.mp3' },
+  { id:'audio2',  title:'Fara reguli', audio:'Fara reguli.mp3' },
+  { id:'audio3',  title:'CulorideGri', audio:'CulorideGri.mp3' },
+  { id:'audio4',  title:'Dincolo de Linia Fină', audio:'Dincolo de Linia Fină.mp3' },
+  { id:'audio5',  title:'Ecouri din Tăcere', audio:'Ecouri din Tăcere oficial.mp3' },
+  { id:'audio6',  title:'Azi, nu mâine', audio:'Azi, nu mâine.mp3' },
+  { id:'audio7',  title:'Eu', audio:'Eu.mp3' },
+  { id:'audio8',  title:'Pe Marginea Haosului', audio:'Pe Marginea Haosului.mp3' },
+  { id:'audio9',  title:'Fara Harta', audio:'Fara Harta.mp3' },
+  { id:'audio10', title:'Schimbare de perspectivă', audio:'Schimbare de perspectivă v1.mp3' },
+  { id:'audio11', title:'Stele Pe Cer', audio:'Stele Pe Cer 2000.mp3' },
+  { id:'audio12', title:'Vise de Cristal', audio:'Vise de Cristal.mp3' },
+  { id:'audio13', title:'Sub Stelele Noastre', audio:'Sub Stelele Noastre 2000.mp3' },
+  { id:'audio14', title:'Umdre si lumina', audio:'Umdre si lumina v3.mp3' },
+  { id:'audio15', title:'Sotto lo Stesso Cielo', audio:'Sotto lo Stesso Cielo.mp3' },
+  { id:'audio16', title:'Adevăr pe mute', audio:'Adevăr pe mute.mp3' },
+  { id:'audio17', title:'Alegeri și Risc', audio:'Alegeri și Risc.mp3' },
+  { id:'audio18', title:'E O Stea', audio:'E O Stea.mp3' },
+  { id:'audio19', title:'Inima Pustie', audio:'Inima Pustie.mp3' },
+  { id:'audio20', title:'Steaua Mea', audio:'Steaua Mea.mp3' },
+  { id:'audio21', title:'Stele pe cer2', audio:'Stele pe cer.mp3' },
+  { id:'audio22', title:'Suflet dezarmat', audio:'Suflet dezarmat.mp3' },
+  { id:'audio23', title:'Real în 4K', audio:'Real în 4K.mp3' },
+  { id:'audio24', title:'Pe cont propriu', audio:'Pe cont propriu v2.mp3' },
+  { id:'audio25', title:'Nedrept', audio:'Nedrept.mp3' },
+  { id:'audio26', title:'Multe', audio:'Multe.mp3' },
+  { id:'audio27', title:'Internet', audio:'IDK.mp3' },
+  { id:'audio28', title:'Contra curentului', audio:'Contra curentului.mp3' },
+  { id:'audio29', title:'Contraste', audio:'Contraste.mp3' },
+  { id:'audio30', title:'Iubire sau doar chin', audio:'Iubire sau doar chin.mp3' },
+  { id:'audio31', title:'Simt vibe-ul rau', audio:'Simt vibe-ul rau.mp3' },
+  { id:'audio32', title:'Mișcă talia', audio:'Mișcă talia.mp3' },
+  { id:'audio33', title:'Între oglinzi', audio:'Între oglinzi.mp3' },
+  { id:'audio34', title:'Valentin', audio:'Valentin.mp3' },
+  { id:'audio35', title:'Iubirea mea', audio:'Iubirea mea.mp3' },
+  { id:'audio36', title:'Eu Contra Lumii', audio:'Eu Contra Lumii oficial.mp3' },
+  { id:'audio37', title:'Mai Mult', audio:'Mai Mult.mp3' },
+  { id:'audio38', title:'Dragoste pentru Valentin', audio:'Dragoste pentru Valentin.mp3' },
+  { id:'audio39', title:'Dragostea ca Otravă', audio:'Dragostea ca Otravă.mp3' },
+  { id:'audio40', title:'Dualitate', audio:'Dualitate.mp3' },
+  { id:'audio41', title:'Iluzii Sparte', audio:'Iluzii Sparte.mp3' },
+  { id:'audio42', title:'În Oglindă', audio:'In oglindaF.mp3' },
+  { id:'audio43', title:'Pe buze tu', audio:'Pe buze tu.mp3' },
+  { id:'audio44', title:'Spuneai ca ma iubesti', audio:'Osky2.mp3' },
+  { id:'audio45', title:'doar noi doi', audio:'Te-am găsit când lumea părea.mp3' },
+  { id:'audio46', title:'Ți-ai bătut joc de un înger', audio:'Ți-ai bătut joc de un înger.mp3' },
+  { id:'audio47', title:'Sterge naiba lacrima', audio:'sterge naiba lacrima4.mp3' },
+  { id:'audio48', title:'Blestem pentru o mincinoasă', audio:'Blestem pentru o mincinoasă.mp3' }
+];
+const COVER = 'Euyt.jpg';
+
+const videos = [
+  { title:'Nu mai te caut', id:'0-I9quMmBF8', views:'9 vizionări', desc:'Povestea durerii care nu se vindecă.' },
+  { title:'Nu mai pot', id:'MgFINrDO7K0', views:'9 vizionări', desc:'Povestea durerii care nu se vindecă.' },
+  { title:'Suferința | Povestea durerii care nu se vindecă', id:'szbPw6Da3oM', views:'237 vizionări', desc:'O melodie despre rănile care nu se văd, dar dor cel mai tare... #suferinta #muzica #romania' },
+  { title:'Demonii rând', id:'Dk2byULdVMk', views:'26 vizionări', desc:'Videoclip nou – Demonii rând' },
+  { title:'Antidot (visual)', id:'qfzWXK9NQ0c', views:'199 vizionări', desc:'Clip oficial – Antidot (visual)' },
+  { title:'Din Mii (visual)', id:'o8tgRX2xSZs', views:'233 vizionări', desc:'Acustic session – Din Mii (visual)' },
+  { title:'Iubire cu otravă (visual)', id:'iAPKTCGDvbo', views:'866 vizionări', desc:'Videoclip – Iubire cu otravă (visual)' },
+  { title:'Iadul Tău', id:'bzCbWfUifwc', views:'68 vizionări', desc:'Videoclip – Iadul Tău' },
+  { title:'Baby, tu ești toxică (visual)', id:'v16JuylUbxw', views:'609 vizionări', desc:'Clip oficial – Baby, tu ești toxică (visual)' },
+  { title:'Toxic love (visual)', id:'PeJf27TeoGY', views:'102 vizionări', desc:'Clip – Toxic love (visual)' },
+  { title:'Ce s-a întâmplat cu noi (visual)', id:'cBZ0vtGBs8g', views:'61 vizionări', desc:'Videoclip – Ce s-a întâmplat cu noi (visual)' },
+  { title:'Împărăția Gheții (visual)', id:'csWXCLusRkI', views:'63 vizionări', desc:'Videoclip oficial – Împărăția Gheții (visual)' },
+  { title:'Iubirea Toxică', id:'mzgZI19Oj_A', views:'73 vizionări', desc:'Hit-ul nostru – Iubirea Toxică' }
+];
+
+/* ============ UTILS ============ */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => { if(!isFinite(t)) return '0:00'; return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'); };
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let toastTimer;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200); }
+const ICON_PLAY  = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+const ICON_HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.200 1 4 2.200h4C14.800 6 16 5 18 5c3.300 0 5.100 3.400 3.600 6.800C19.500 16.400 12 21 12 21z"/></svg>';
+const ICON_DL    = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.200l3.300-3.300 1.400 1.400L12 16l-5.700-5.700 1.400-1.400L11 12.200V3zM5 19h14v2H5z"/></svg>';
+
+/* ============ STATE ============ */
+const audio = new Audio();
+audio.preload = 'none';
+let current = -1;
+let shuffle = store.get('adamm_shuffle', false);
+let favs = store.get('adamm_favorites', []);
+let favOnly = false;
+let query = '';
+let volume = store.get('adamm_volume', 1);
+audio.volume = volume;
+
+/* ============ PIESE ============ */
+function cardHTML(s, i){
+  const hue = (i * 47) % 360;
+  const fav = favs.includes(s.id);
+  const file = s.title.replace(/[^a-z0-9\-\._\s]/gi,'_') + '.mp3';
+  return `<article class="card" data-i="${i}" id="card-${s.id}" style="--h:${hue}">
+    <button class="cover" data-act="play" aria-label="Redă ${esc(s.title)}">
+      <img src="${COVER}" alt="" loading="lazy" decoding="async">
+      <span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="play-fab">${ICON_PLAY}</span>
+    </button>
+    <div class="card-body">
+      <div class="card-title" title="${esc(s.title)}">${esc(s.title)}</div>
+      <div class="card-actions">
+        <button class="icon-btn fav ${fav?'on':''}" data-act="fav" aria-label="Favorite" aria-pressed="${fav}">${ICON_HEART}</button>
+        <a class="icon-btn" href="${encodeURI(s.audio)}" download="${esc(file)}" aria-label="Descarcă ${esc(s.title)}" title="Descarcă">${ICON_DL}</a>
+      </div>
+    </div>
+  </article>`;
+}
+function renderSongs(){
+  const q = query.trim().toLowerCase();
+  const html = songs.map((s,i)=>({s,i}))
+    .filter(({s}) => (!favOnly || favs.includes(s.id)) && s.title.toLowerCase().includes(q))
+    .map(({s,i}) => cardHTML(s,i));
+  $('#grid').innerHTML = html.length ? html.join('') : '<div class="empty">Nicio piesă găsită.</div>';
+  $('#count').textContent = `${html.length} ${html.length===1?'piesă':'piese'}`;
+  syncCards();
+}
+function syncCards(){
+  $$('.card').forEach(c=>{
+    const on = +c.dataset.i === current;
+    c.classList.toggle('active', on);
+    c.classList.toggle('playing', on && !audio.paused);
+  });
+}
+
+function loadSong(i){
+  if(i<0 || i>=songs.length) return;
+  pauseVideo();
+  current = i;
+  const s = songs[i];
+  srcList = audioSources(s.audio); srcTry = 0;
+  audio.src = srcList[0];audio.play().catch(()=>{ toast('Nu pot reda piesa. Încearcă din nou.'); });
+  $('#p-title').textContent = s.title;
+  $('#player').classList.add('show');
+  document.body.classList.add('has-player');
+  document.title = `${s.title} · AdamMM`;
+  if('mediaSession' in navigator){
+    navigator.mediaSession.metadata = new MediaMetadata({ title:s.title, artist:'AdamMM', artwork:[{src:COVER}] });
+  }
+  syncCards();
+}
+function togglePlay(){
+  if(current < 0){ loadSong(shuffle ? Math.floor(Math.random()*songs.length) : 0); return; }
+  if(audio.paused){ pauseVideo(); audio.play().catch(()=>{}); } else audio.pause();
+}
+function nextSong(){
+  if(current < 0) return loadSong(0);
+  if(shuffle && songs.length>1){
+    let n; do{ n = Math.floor(Math.random()*songs.length); }while(n===current);
+    return loadSong(n);
+  }
+  loadSong((current+1) % songs.length);
+}
+function prevSong(){
+  if(audio.currentTime > 3) { audio.currentTime = 0; return; }
+  loadSong((current-1+songs.length) % songs.length);
+}
+function setShuffle(v){
+  shuffle = v; store.set('adamm_shuffle', v);
+  $('#p-shuffle').classList.toggle('on', v);
+}
+
+audio.addEventListener('play', ()=>{ $('#p-play').innerHTML = ICON_PAUSE; syncCards(); });
+audio.addEventListener('pause', ()=>{ $('#p-play').innerHTML = ICON_PLAY; syncCards(); });
+audio.addEventListener('ended', nextSong);
+/* Diacriticele pot fi salvate în fișier în forme Unicode diferite (NFC/NFD) – încercăm ambele */
+let srcList = [], srcTry = 0;
+function audioSources(file){
+  return [...new Set([file, file.normalize('NFC'), file.normalize('NFD')])].map(f => encodeURI(f));
+}
+audio.addEventListener('error', ()=>{
+  if(current < 0) return;
+  if(srcTry < srcList.length - 1){
+    srcTry++;
+    audio.src = srcList[srcTry];
+    audio.play().catch(()=>{});
+    return;
+  }
+  const f = songs[current].audio;
+  console.error('Audio negăsit:', f, srcList);
+  toast('Nu găsesc fișierul: ' + f);
+});
+audio.addEventListener('loadedmetadata', ()=>{ $('#p-dur').textContent = fmt(audio.duration); });
+audio.addEventListener('timeupdate', ()=>{
+  const p = audio.duration ? audio.currentTime/audio.duration : 0;
+  const seek = $('#seek');
+  if(!seeking){ seek.value = p*1000; seek.style.setProperty('--v', (p*100)+'%'); }
+  $('#p-cur').textContent = fmt(audio.currentTime);
+  $('#mini-fill').style.width = (p*100)+'%';
+});
+let seeking = false;
+const seekEl = $('#seek');
+seekEl.addEventListener('input', ()=>{
+  seeking = true;
+  seekEl.style.setProperty('--v', (seekEl.value/10)+'%');
+  $('#p-cur').textContent = fmt((seekEl.value/1000)*(audio.duration||0));
+});
+seekEl.addEventListener('change', ()=>{
+  if(audio.duration) audio.currentTime = (seekEl.value/1000)*audio.duration;
+  seeking = false;
+});
+const volEl = $('#vol');
+volEl.value = volume; volEl.style.setProperty('--v', (volume*100)+'%');
+volEl.addEventListener('input', ()=>{
+  volume = +volEl.value; audio.volume = volume; store.set('adamm_volume', volume);
+  volEl.style.setProperty('--v', (volume*100)+'%');
+});
+
+if('mediaSession' in navigator){
+  const ms = navigator.mediaSession;
+  ms.setActionHandler('play', ()=>togglePlay());
+  ms.setActionHandler('pause', ()=>audio.pause());
+  ms.setActionHandler('nexttrack', nextSong);
+  ms.setActionHandler('previoustrack', prevSong);
+}
+
+/* ============ EVENIMENTE UI ============ */
+$('#grid').addEventListener('click', e=>{
+  const card = e.target.closest('.card'); if(!card) return;
+  const i = +card.dataset.i;
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  if(act === 'play'){
+    if(i === current) togglePlay(); else loadSong(i);
+  } else if(act === 'fav'){
+    const id = songs[i].id;
+    favs = favs.includes(id) ? favs.filter(x=>x!==id) : [...favs, id];
+    store.set('adamm_favorites', favs);
+    if(favOnly) renderSongs();
+    else{
+      const b = e.target.closest('.fav'); b.classList.toggle('on', favs.includes(id)); b.setAttribute('aria-pressed', favs.includes(id));
+    }
+  }
+});
+$('#p-play').addEventListener('click', togglePlay);
+$('#p-next').addEventListener('click', nextSong);
+$('#p-prev').addEventListener('click', prevSong);
+$('#p-shuffle').addEventListener('click', ()=>setShuffle(!shuffle));
+$('#play-all').addEventListener('click', ()=>{ setShuffle(false); loadSong(0); });
+$('#shuffle-all').addEventListener('click', ()=>{ setShuffle(true); loadSong(Math.floor(Math.random()*songs.length)); });
+$('#fav-filter').addEventListener('click', e=>{ favOnly = !favOnly; e.currentTarget.classList.toggle('active', favOnly); renderSongs(); });
+$('#clear-filter').addEventListener('click', ()=>{
+  favOnly = false; query = ''; $('#search').value = '';
+  $('#fav-filter').classList.remove('active'); renderSongs(); renderVideos();
+});
+
+/* Tab-uri + căutare */
+let activeTab = 'songs';
+function setTab(name){
+  activeTab = name;
+  $$('.tab').forEach(t=>{ const on = t.dataset.tab===name; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
+  $('#panel-songs').hidden = name!=='songs';
+  $('#panel-videos').hidden = name!=='videos';
+  const s = $('#search'); s.value=''; query=''; s.placeholder = name==='videos' ? 'Caută videoclipuri...' : 'Caută piese...';
+  renderSongs(); renderVideos();
+  if(name==='videos') initVideos();
+}
+$$('.tab').forEach(t=>t.addEventListener('click', ()=>setTab(t.dataset.tab)));
+$('#search').addEventListener('input', e=>{ query = e.target.value; activeTab==='songs' ? renderSongs() : renderVideos(); });
+
+/* Scurtături tastatură */
+document.addEventListener('keydown', e=>{
+  const tag = (e.target.tagName||'').toLowerCase();
+  if(['input','textarea','select'].includes(tag) && e.target.type!=='range') return;
+  if(e.target.closest && e.target.closest('button,a') && e.code==='Space') return;
+  if(current < 0) return;
+  if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
+  else if(e.code==='ArrowRight' && e.shiftKey){ nextSong(); }
+  else if(e.code==='ArrowLeft' && e.shiftKey){ prevSong(); }
+  else if(e.code==='ArrowUp' && e.shiftKey){ e.preventDefault(); volEl.value=Math.min(1,volume+.1); volEl.dispatchEvent(new Event('input')); }
+  else if(e.code==='ArrowDown' && e.shiftKey){ e.preventDefault(); volEl.value=Math.max(0,volume-.1); volEl.dispatchEvent(new Event('input')); }
+});
+
+/* ============ VIDEOCLIPURI ============ */
+let ytPlayer = null, ytReady = false, ytLoading = false, videoIndex = 0, pendingId = null;
+function renderVideos(){
+  const q = query.trim().toLowerCase();
+  const items = videos.map((v,i)=>({v,i})).filter(({v})=>v.title.toLowerCase().includes(q));
+  $('#video-list').innerHTML = items.length ? items.map(({v,i})=>`
+    <button class="vitem ${i===videoIndex?'active':''}" data-v="${i}">
+      <span class="vthumb"><img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy"></span>
+      <span class="vinfo"><span class="vtitle">${esc(v.title)}</span><span class="vmeta">${esc(v.views)}</span></span>
+    </button>`).join('') : '<div class="empty">Niciun videoclip găsit.</div>';
+}
+function showVideoInfo(){
+  const v = videos[videoIndex];
+  $('#v-title').textContent = v.title;
+  $('#v-meta').textContent = v.views;
+  $('#v-desc').textContent = v.desc || '';
+  $('#v-yt').href = `https://www.youtube.com/watch?v=${v.id}`;
+  $$('.vitem').forEach(b=>b.classList.toggle('active', +b.dataset.v===videoIndex));
+}
+function selectVideo(i, autoplay=true){
+  if(i<0 || i>=videos.length) return;
+  videoIndex = i;
+  showVideoInfo();
+  if(autoplay) audio.pause();
+  const id = videos[i].id;
+  if(ytReady && ytPlayer){
+    autoplay ? ytPlayer.loadVideoById(id) : ytPlayer.cueVideoById(id);
+  } else pendingId = {id, autoplay};
+}
+function pauseVideo(){ try{ if(ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); }catch(e){} }
+function initVideos(){
+  showVideoInfo();
+  if(ytPlayer || ytLoading) return;
+  ytLoading = true;
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(tag);
+}
+window.onYouTubeIframeAPIReady = function(){
+  ytPlayer = new YT.Player('yt-player', {
+    videoId: videos[videoIndex].id,
+    playerVars:{ rel:0, modestbranding:1, playsinline:1 },
+    events:{
+      onReady(){
+        ytReady = true;
+        if(pendingId){ pendingId.autoplay ? ytPlayer.loadVideoById(pendingId.id) : ytPlayer.cueVideoById(pendingId.id); pendingId = null; }
+      },
+      onStateChange(e){
+        if(e.data === YT.PlayerState.PLAYING) audio.pause();
+        if(e.data === YT.PlayerState.ENDED && videoIndex < videos.length-1) selectVideo(videoIndex+1);
+      }
+    }
+  });
+};
+$('#video-list').addEventListener('click', e=>{ const b = e.target.closest('.vitem'); if(b) selectVideo(+b.dataset.v); });
+$('#v-next').addEventListener('click', ()=>selectVideo((videoIndex+1) % videos.length));
+$('#v-share').addEventListener('click', async ()=>{
+  const v = videos[videoIndex], url = `https://www.youtube.com/watch?v=${v.id}`;
+  try{
+    if(navigator.share){ await navigator.share({ title:v.title, url }); }
+    else { await navigator.clipboard.writeText(url); toast('Link copiat'); }
+  }catch(err){ /* anulat */ }
+});
+
+/* ============ INIT ============ */
+$('#stat-songs').textContent = songs.length;
+$('#stat-videos').textContent = videos.length;
+setShuffle(shuffle);
+renderSongs();
+renderVideos();
+</script>
+</body>
+</html>
