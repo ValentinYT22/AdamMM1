@@ -1,11 +1,6 @@
 <!DOCTYPE html>
 <html lang="ro">
 <head>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<script>
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08080b">
@@ -237,6 +232,11 @@ input[type=range]:hover::-moz-range-thumb,input[type=range]:focus-visible::-moz-
 #player .mini-progress i{display:block;height:100%;width:0;background:var(--grad)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
